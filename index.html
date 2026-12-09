@@ -139,7 +139,7 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
   <div class="stage" id="about-stage">
     <div class="hd ui"><a class="h1" href="#c-collection">Collections</a><a class="h2" href="#">Custom</a><a class="h3" href="#c-about">About</a></div>
     <p class="ui" id="ab-p" style="left:calc(353*var(--p));top:calc(535*var(--p));font-size:calc(var(--abfs,18.17)*var(--p))">John &amp; Jane Isidore is a collaboration between Melisa and Noah, two people who really like to make things that spark joy and would like to share them<br>with the world. Started in 2026 the collaboration spans jewelry, to sculpture, and much more yet to come!</p>
-    <a class="ui" id="ab-m" href="mailto:J.J@Isodore.com" style="left:calc(153*var(--p));top:calc(904*var(--p))">J.J@Isodore.com</a>
+    <a class="ui" id="ab-m" href="mailto:J.J@Isidore.com" style="left:calc(153*var(--p));top:calc(904*var(--p))">J.J@Isidore.com</a>
   </div>
 </main>
 
@@ -218,7 +218,7 @@ const rest=()=>Object.values(scenes).forEach(s=>s.rest());
 document.documentElement.addEventListener("pointerleave",rest);addEventListener("blur",rest);
 document.addEventListener("pointerup",e=>{if(e.pointerType==="touch")rest()});
 /* ===== photo stacks ===== */
-const PH=[["a1",510,765,[1,2,3]],["lips",621,828,[1,2,3]],["a10131",772,579,[1,2]],["p0002",574,860,[1,2,3]],["p0003",671,800,[2]],["p0008",780,520,[1,2,3]],["p0017",547,820,[1,2,3]],["p10017",600,900,[4,5]],["p0016",675,900,[4,5]]];
+const PH=[["a1",509,764,[1,2,3]],["lips",622,830,[1,2,3]],["a10131",774,580,[1,2]],["p0002",575,862,[1,2,3]],["p0003",518,617,[2]],["p0008",691,461,[1,2,3]],["p0017",575,862,[1,2,3]],["p10017",529,792,[4,5]],["p0016",575,764,[4,5]]];
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 /* per-layer fade: hold, slow start that accelerates, hold */
 const H0=.28*1.6,FW=.6,H1=.12*1.6,LAY=H0+FW+H1; /* hold before / fade / hold after, per layer (buffers +60%) */
