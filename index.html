@@ -33,7 +33,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #sw{position:fixed;z-index:50;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));display:flex;gap:4px}
 #sw a{width:11px;height:11px;border:1px solid var(--line);background:transparent;transition:background .5s ease,border-color .5s ease}
 #sw a:hover{border-color:currentColor}
-body[data-v=a] #sw a[href="#a"],body[data-v=b] #sw a[href="#b"],body[data-v=c] #sw a[href="#c"]{background:#000}
+body[data-v=b] #sw a[href="#b"]{background:#000}
 /* page B */
 #v-b *{font-size:max(11px,1.1cqw);line-height:1;letter-spacing:.02em;white-space:nowrap}
 #brand{position:absolute;left:2.6cqw;top:86.7%;transform:translateY(-50%);word-spacing:.9em}
@@ -56,21 +56,20 @@ body[data-v=a] #sw a[href="#a"],body[data-v=b] #sw a[href="#b"],body[data-v=c] #
 body[data-v^=c] #sw a[href="#c"]{background:#000}
 #c-stage{overflow:visible}
 #v-c{overflow:hidden}
-#c-z{position:absolute;inset:0;transform-origin:0 0;transition:transform 1.133s cubic-bezier(.7,0,1,.6);transition-timing-function:linear(0, 0.0034, 0.0074, 0.0121, 0.0177, 0.0243, 0.0321, 0.0413, 0.0521, 0.065, 0.0801, 0.098, 0.1192, 0.1442, 0.1737, 0.2086, 0.2499, 0.2986, 0.3561, 0.424, 0.5043, 0.5992, 0.7112, 0.8436, 1)}
-#c-cover,#c-cover-l{position:absolute;top:-100vh;bottom:-100vh;background:#fff;opacity:0;pointer-events:none;transition:opacity .8s ease .2s}
+#c-z{position:absolute;inset:0;transform-origin:0 0;transition:transform .85s cubic-bezier(.66,0,.22,1)}
+#c-cover,#c-cover-l{position:absolute;top:-100vh;bottom:-100vh;background:#fff;opacity:0;pointer-events:none;transition:opacity .6s ease .15s}
 #c-cover{left:56.9%;right:-100vw}
 #c-cover-l{right:56.9%;left:-100vw}
 body[data-v=c-menu] #c-z{transform:translate(-18.6%,-38.88%) scale(1.773)}
 body[data-v=c-menu-jane] #c-z{transform:translate(-62.93%,-43.46%) scale(1.866)}
 body[data-v=c-menu-isi] #c-z{transform:translate(-73.26%,-75.24%) scale(2.4658)}
-body[data-v^=c-menu] #c-z .nm{opacity:0!important;pointer-events:none!important;transition:opacity .5s ease}
-body[data-v=c-menu] #c-john,body[data-v=c-menu-jane] #c-jane,body[data-v=c-menu-isi] #c-isi{transition:opacity .08s linear!important}
-body.zout #c-z .nm{transition:opacity .12s ease 1.04s!important}
+body[data-v^=c-menu] #c-stage .nm{opacity:0!important;pointer-events:none!important;transition:opacity .08s linear}
+body.zout #c-stage .nm{transition:opacity .12s ease .72s!important}
 body[data-v=c-menu] #c-cover,body[data-v=c-menu-jane] #c-cover-l{opacity:1}
 .mn{position:absolute;inset:0;pointer-events:none}
 .mn a{position:absolute;transform:translate(-50%,-50%);padding:calc(26*var(--p)) calc(40*var(--p));opacity:0;transition:opacity .4s ease;pointer-events:none}
 .mn.sm a{padding:calc(11*var(--p)) calc(30*var(--p))}
-.mn.on a{opacity:1;pointer-events:auto;transition:opacity .5s ease .8s}
+.mn.on a{opacity:1;pointer-events:auto;transition:opacity .5s ease .85s}
 .mn.on.ready a{transition:opacity .21s ease}
 .mn.on.ready a:hover{opacity:.55;transition-duration:.35s}
 .stage{--p:calc(100cqw/1920);--fs:17.6}
@@ -102,7 +101,7 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
 </style>
 </head>
 <body data-v="a">
-<nav id="sw" aria-label="Pages"><a href="#a" aria-label="Page one"></a><a href="#b" aria-label="Page two"></a><a href="#c" aria-label="Page three"></a></nav>
+<nav id="sw" aria-label="Pages"><a href="#c" aria-label="Main page"></a><a href="#b" aria-label="Portrait page"></a></nav>
 
 <main class="view on" id="v-a">
   <div class="stage" id="stage">
@@ -115,10 +114,10 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
 
 <main class="view" id="v-c">
   <div class="stage" id="c-stage">
-    <div id="c-z"><canvas id="c-cv" width="1920" height="1080"></canvas>
+    <div id="c-z"><canvas id="c-cv" width="1920" height="1080"></canvas></div>
     <a class="nm" id="c-john" href="#c-menu">John</a>
     <a class="nm" id="c-jane" href="#c-menu-jane">Jane</a>
-    <a class="nm" id="c-isi" href="#c-menu-isi">Isidore</a></div>
+    <a class="nm" id="c-isi" href="#c-menu-isi">Isidore</a>
     <div id="c-cover"></div><div id="c-cover-l"></div>
     <nav class="mn ui" id="mn-j"><a href="#c-collection" style="left:calc(478*var(--p));top:calc(469*var(--p))">Collection No. 1</a><a href="#blank" style="left:calc(478*var(--p));top:calc(541*var(--p))">Custom</a><a href="#c-about" style="left:calc(478*var(--p));top:calc(613*var(--p))">About</a></nav>
     <nav class="mn ui" id="mn-ja"><a href="#c-collection" style="left:calc(1442.5*var(--p));top:calc(469*var(--p))">Collection No. 1</a><a href="#blank" style="left:calc(1442.5*var(--p));top:calc(541*var(--p))">Custom</a><a href="#c-about" style="left:calc(1442.5*var(--p));top:calc(613*var(--p))">About</a></nav>
@@ -180,19 +179,19 @@ function parse(h){
   if(h==="c-about")return{v:"about",k:h};
   if(h==="c-collection")return{v:"col",k:h};
   const m=/^c-ring(?:-([1-5]))?(-photos)?$/.exec(h);if(m)return{v:"cr",k:h,n:+(m[1]||1),ph:!!m[2]};
-  if(h==="a"||h==="b"||h==="c"||h==="blank")return{v:h,k:h};return{v:"a",k:"a"}}
+  if(h==="a"||h==="b"||h==="c"||h==="blank")return{v:h,k:h};return{v:"c",k:"c"}}
 let cur={v:"a"},readyT=0,uT=0,zT=0,prevK="a",lastX=null,lastY=null;
 addEventListener("pointermove",e=>{lastX=e.clientX;lastY=e.clientY},{passive:true});
-function route(){const p=parse((location.hash||"#a").slice(1));cur=p;
+function route(){const p=parse((location.hash||"#c").slice(1));cur=p;
   for(const n in views)views[n].classList.toggle("on",n===p.v);
   closeDD();clearTimeout(readyT);const mnId={"c-menu":"mn-j","c-menu-jane":"mn-ja","c-menu-isi":"mn-i"}[p.k];document.querySelectorAll(".mn").forEach(m=>{m.classList.remove("ready");m.classList.toggle("on",m.id===mnId)});if(mnId)readyT=setTimeout(()=>document.getElementById(mnId).classList.add("ready"),1400);
   body.dataset.v=p.k;document.getElementById("coll").classList.remove("open");
   const s=scenes[p.v];if(s){s.load();s.kick()}
   clearTimeout(uT);clearTimeout(zT);const wasZoom=/^c-menu/.test(prevK);prevK=p.k;
-  body.classList.toggle("zout",wasZoom&&p.k==="c");if(wasZoom&&p.k==="c")zT=setTimeout(()=>body.classList.remove("zout"),1300);
+  body.classList.toggle("zout",wasZoom&&p.k==="c");if(wasZoom&&p.k==="c")zT=setTimeout(()=>body.classList.remove("zout"),1000);
   /* the cursor-driven interlock animation stays off for the whole zoom, in and out */
   if(mnId){scenes.c.load();scenes.c.pin(p.k==="c-menu-isi"?1:0);prepMask(p.k)}
-  else if(wasZoom&&p.k==="c")uT=setTimeout(()=>scenes.c.unpin(lastX,lastY),1150);
+  else if(wasZoom&&p.k==="c")uT=setTimeout(()=>scenes.c.unpin(lastX,lastY),900);
   else scenes.c.unpin(lastX,lastY);
   if(p.v==="col")enterCol();if(p.v==="cr")enterRing(p);else leaveRing()}
 addEventListener("hashchange",route);
@@ -207,8 +206,8 @@ function scene(pre,frames){
   let imgs=[],N=0,target=0,p=0,last=0,raf=0,ready=false,cur=-1,started=false,pinned=null;
   function draw(){if(!ready)return;const i=Math.min(N-1,Math.max(0,Math.round(p*(N-1))));if(i!==cur){cur=i;ctx.drawImage(imgs[i],0,0,1920,1080)}
     const x=ieo(p),t=Math.min(1,x/.63),o=1-(.5*t+.5*ss(0,1,t)),io=ss(.8,1,p);
-    john.style.opacity=jane.style.opacity=o;isi.style.opacity=io;
-    john.classList.toggle("hit",o>.6);jane.classList.toggle("hit",o>.6);isi.classList.toggle("hit",io>.6)}
+    const hid=p>=.2;john.style.opacity=jane.style.opacity=hid?0:o;isi.style.opacity=io;
+    john.classList.toggle("hit",!hid&&o>.6);jane.classList.toggle("hit",!hid&&o>.6);isi.classList.toggle("hit",io>.6)}
   function tick(now){const dt=Math.max(.001,Math.min(.05,(now-last)/1000||.016));last=now;
     p+=(target-p)*(1-Math.exp(-dt*(3.2+9*Math.max(p,target))));p=Math.min(1,Math.max(0,p));if(Math.abs(target-p)<.0004)p=target;
     draw();raf=p===target?0:requestAnimationFrame(tick)}
