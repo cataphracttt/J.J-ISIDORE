@@ -53,25 +53,28 @@ body[data-v=a] #sw a[href="#a"],body[data-v=b] #sw a[href="#b"],body[data-v=c] #
 
 /* ===== page C flow: zoom / collection / ring ===== */
 body[data-v^=c] #sw a[href="#c"]{background:#000}
-#c-stage{overflow:hidden}
+#c-stage{overflow:visible}
+#v-c{overflow:hidden}
 #c-z{position:absolute;inset:0;transform-origin:0 0;transition:transform 1.7s cubic-bezier(.66,0,.22,1)}
 body[data-v=c-menu] #c-z{transform:translate(-18.6%,-38.88%) scale(1.77)}
 body[data-v=c-menu] #c-z .nm{opacity:0!important;transition:opacity .5s ease}
-#c-cover{position:absolute;top:0;bottom:0;left:56.9%;right:0;background:#fff;opacity:0;pointer-events:none;transition:opacity 1.2s ease .3s}
+#c-cover{position:absolute;top:-100vh;bottom:-100vh;left:56.9%;right:-100vw;background:#fff;opacity:0;pointer-events:none;transition:opacity 1.2s ease .3s}
 body[data-v=c-menu] #c-cover{opacity:1}
 #c-menu{position:absolute;inset:0;pointer-events:none}
 #c-menu a{position:absolute;left:calc(478*var(--p));transform:translate(-50%,-50%);padding:calc(26*var(--p)) calc(40*var(--p));opacity:0;transition:opacity .4s ease;pointer-events:none}
-body[data-v=c-menu] #c-menu a{opacity:1;pointer-events:auto;transition:opacity 1s ease 1.35s}
-body[data-v=c-menu] #c-menu a:hover{opacity:.55;transition-delay:0s}
+body[data-v=c-menu] #c-menu a{opacity:1;pointer-events:auto;transition:opacity .5s ease 1.35s}
+body[data-v=c-menu] #c-menu.ready a{transition:opacity .21s ease}
+body[data-v=c-menu] #c-menu.ready a:hover{opacity:.55;transition-duration:.35s}
 .stage{--p:calc(100cqw/1920);--fs:17.6}
 .ui{position:absolute;margin:0;padding:0;font-size:calc(var(--fs,16)*var(--p));line-height:calc(24*var(--p));letter-spacing:0;color:#111;white-space:nowrap;font-weight:300}
-.ui a,a.ui,button.ui{cursor:pointer;transition:opacity .35s ease}
-.ui a:hover,a.ui:hover,button.ui:hover{opacity:.5}
+.ui a,a.ui,button.ui{cursor:pointer;transition:opacity .21s ease}
+.ui a:hover,a.ui:hover,button.ui:hover{opacity:.5;transition-duration:.35s}
 button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(--p));color:inherit;padding:0;text-align:left}
-.ul{text-decoration:underline;text-decoration-thickness:calc(1.2*var(--p));text-underline-offset:calc(3.5*var(--p));text-decoration-color:rgba(17,17,17,0);transition:text-decoration-color .5s ease,opacity .35s ease}
+.ul{text-decoration:underline;text-decoration-thickness:calc(1.2*var(--p));text-underline-offset:calc(3.5*var(--p));text-decoration-color:rgba(17,17,17,0);transition:text-decoration-color .5s ease,opacity .21s ease}
+.ul:hover{transition:text-decoration-color .5s ease,opacity .35s ease}
 .ul.on{text-decoration-color:#111}
 .hd{inset:0 auto auto 0;width:100%;height:0}
-.hd a{position:absolute;top:calc(65.5*var(--p));transform:translateY(-50%);line-height:1}
+.hd>a{position:absolute;top:calc(65.5*var(--p));transform:translateY(-50%);line-height:1}
 .hd .h1{left:calc(143*var(--p))}.hd .h2{left:calc(356*var(--p))}.hd .h3{right:calc(143*var(--p))}
 .txt{left:calc(143*var(--p))}
 .txt b{font-weight:300;display:block}
@@ -84,12 +87,15 @@ body[data-v=c-menu] #c-z .nm{pointer-events:none!important}
 #rvwrap{position:absolute;inset:0;pointer-events:none}
 #rv{position:fixed;left:50%;top:50%;width:640px;height:640px;transform:translate(-50%,-50%);margin:0;cursor:grab;touch-action:none}
 #v-cr.ph #rv{opacity:0!important;pointer-events:none}
-#cal{position:absolute;left:calc(143*var(--p));top:calc(742*var(--p))}
-#calbox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:#fff;border:1px solid rgba(0,0,0,.2);padding:24px 28px;display:none;font-size:13px;color:#111;text-align:center;max-width:90vw}
-#calbox.on{display:block}
-#calbox .cc{margin:16px auto;height:calc(var(--cch,205)*1px);width:calc(var(--ccw,324)*1px);border:1px solid #111;border-radius:12px;background:#f2f2f2;max-width:100%}
-#calbox input{width:min(360px,80vw);display:block;margin:0 auto 14px}
-#calbox button{font:inherit;font-size:13px;background:none;border:1px solid #111;padding:6px 14px;margin:0 4px;cursor:pointer}
+.cdd{position:absolute;left:calc(143*var(--p));top:calc(92*var(--p));z-index:5;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+.cdd.open{opacity:1;visibility:visible;transition:opacity .35s ease}
+.cdd a{display:block;line-height:calc(26*var(--p));white-space:nowrap}
+#scl{left:calc(143*var(--p));top:calc(736*var(--p));display:flex;align-items:center;gap:calc(14*var(--p));font-size:calc(13*var(--p));opacity:.7}
+#scl input{-webkit-appearance:none;appearance:none;width:calc(150*var(--p));height:calc(16*var(--p));background:none;margin:0;cursor:pointer}
+#scl input::-webkit-slider-runnable-track{height:1px;background:#111}
+#scl input::-moz-range-track{height:1px;background:#111}
+#scl input::-webkit-slider-thumb{-webkit-appearance:none;width:calc(9*var(--p));height:calc(9*var(--p));border-radius:50%;background:#111;border:0;margin-top:calc(-4*var(--p))}
+#scl input::-moz-range-thumb{width:calc(9*var(--p));height:calc(9*var(--p));border-radius:50%;background:#111;border:0}
 @media (prefers-reduced-motion:reduce){.view,.dd a{transition-duration:.01s}}
 </style>
 </head>
@@ -148,10 +154,9 @@ body[data-v=c-menu] #c-z .nm{pointer-events:none!important}
     <div class="ui" id="tg" style="left:0;top:0"><button class="ui ul" id="tg-p" style="left:calc(143*var(--p));top:calc(681*var(--p));transform:translateY(-50%);line-height:1">Photos</button><button class="ui ul on" id="tg-r" style="left:calc(297.5*var(--p));top:calc(681*var(--p));transform:translateY(-50%);line-height:1">Ring</button></div>
     <div class="rl ui"><a class="ul" data-r="1" href="#c-ring-1" style="top:calc(465*var(--p))">Ring 1</a><a class="ul" data-r="2" href="#c-ring-2" style="top:calc(501*var(--p))">Ring 2</a><a class="ul" data-r="3" href="#c-ring-3" style="top:calc(537*var(--p))">Ring 3</a><a class="ul" data-r="4" href="#c-ring-4" style="top:calc(573*var(--p))">Ring 4</a><a class="ul" data-r="5" href="#c-ring-5" style="top:calc(609*var(--p))">Ring 5</a></div>
     <div class="pst" id="pst-cr"></div>
-    <button class="ui" id="cal" style="font-size:calc(12*var(--p));opacity:.45">Calibrate size</button>
+    <label class="ui" id="scl" title="Match the ring to real size on your screen. Double-click to reset."><span>Scale</span><input type="range" id="calr" min="2" max="9" step="0.005" value="3.7795" aria-label="Screen scale"></label>
   </div>
 </main>
-<div id="calbox"><div>Hold a bank card against the screen and drag until the box matches its size.</div><div class="cc" id="calcc"></div><input type="range" id="calr" min="2" max="9" step="0.005"><button id="cal-ok">Done</button><button id="cal-reset">Reset</button></div>
 
 <main class="view" id="v-blank"></main>
 
@@ -164,9 +169,10 @@ function parse(h){
   if(h==="c-collection")return{v:"col",k:h};
   const m=/^c-ring(?:-([1-5]))?(-photos)?$/.exec(h);if(m)return{v:"cr",k:h,n:+(m[1]||1),ph:!!m[2]};
   if(h==="a"||h==="b"||h==="c"||h==="blank")return{v:h,k:h};return{v:"a",k:"a"}}
-let cur={v:"a"};
+let cur={v:"a"},readyT=0;
 function route(){const p=parse((location.hash||"#a").slice(1));cur=p;
   for(const n in views)views[n].classList.toggle("on",n===p.v);
+  closeDD();clearTimeout(readyT);const mn=document.getElementById("c-menu");mn.classList.remove("ready");if(p.k==="c-menu")readyT=setTimeout(()=>mn.classList.add("ready"),1900);
   body.dataset.v=p.k;document.getElementById("coll").classList.remove("open");
   const s=scenes[p.v];if(s){s.load();p.k==="c-menu"?s.rest():s.kick()}if(p.k==="c-menu"){scenes.c.load();scenes.c.rest()}
   if(p.v==="col")enterCol();if(p.v==="cr")enterRing(p);else leaveRing()}
@@ -206,21 +212,22 @@ document.addEventListener("pointerup",e=>{if(e.pointerType==="touch")rest()});
 const PH=[["a1",510,765,[1,2,3]],["lips",621,828,[1,2,3]],["a10131",772,579,[1,2]],["p0002",574,860,[1,2,3]],["p0003",671,800,[2]],["p0008",780,520,[1,2,3]],["p0017",547,820,[1,2,3]],["p10017",600,900,[4,5]],["p0016",675,900,[4,5]]];
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 /* per-layer fade: hold, slow start that accelerates, hold */
-const fadeOp=f=>1-Math.pow(clamp((f-.28)/.6),2.4);
+const H0=.28*1.6,FW=.6,H1=.12*1.6,LAY=H0+FW+H1; /* hold before / fade / hold after, per layer (buffers +60%) */
+const fadeOp=q=>1-Math.pow(clamp((q-H0)/FW),2.4);
 let activeStack=null;
 function makeStack(root,list,onTop){
   root.textContent="";const n=list.length;
   const imgs=list.map((e,k)=>{const i=new Image();i.decoding="async";i.draggable=false;i.alt="";i.src="assets/photos/"+e[0]+".webp";
     i.style.width=e[1]/19.2+"cqw";i.style.height=e[2]/19.2+"cqw";i.style.zIndex=n-k;root.appendChild(i);return i});
   let pos=0,tgt=0,raf=0,last=0,top=-1;
-  function draw(){let t=n-1;for(let k=0;k<n;k++){const o=k===n-1?1:fadeOp(clamp(pos-k));imgs[k].style.opacity=o;imgs[k].style.visibility=o<.004?"hidden":"visible";if(o>=.5&&t===n-1&&k<n-1||(k===n-1&&t===n-1))t=Math.min(t,k)}
+  function draw(){let t=n-1;for(let k=0;k<n;k++){const o=k===n-1?1:fadeOp(pos-k*LAY);imgs[k].style.opacity=o;imgs[k].style.visibility=o<.004?"hidden":"visible";if(o>=.5&&t===n-1&&k<n-1||(k===n-1&&t===n-1))t=Math.min(t,k)}
     /* top = first layer still at least half visible */
-    let tt=n-1;for(let k=0;k<n-1;k++){if(fadeOp(clamp(pos-k))>=.5){tt=k;break}}
+    let tt=n-1;for(let k=0;k<n-1;k++){if(fadeOp(pos-k*LAY)>=.5){tt=k;break}}
     if(tt!==top){top=tt;onTop&&onTop(list[tt],tt)}}
   function tick(now){const dt=clamp((now-last)/1000||.016,.001,.05);last=now;pos+=(tgt-pos)*(1-Math.exp(-dt*6));if(Math.abs(tgt-pos)<.0005)pos=tgt;draw();raf=pos===tgt?0:requestAnimationFrame(tick)}
   const go=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
   draw();
-  return{scroll(d){tgt=clamp(tgt+d,0,n-1);go()},reset(){pos=tgt=0;top=-1;draw()}};
+  return{scroll(d){tgt=clamp(tgt+d,0,(n-1)*LAY);go()},reset(){pos=tgt=0;top=-1;draw()}};
 }
 addEventListener("wheel",e=>{if(!activeStack||(cur.v==="cr"&&!document.getElementById("v-cr").classList.contains("ph")))return;e.preventDefault();
   const dy=e.deltaMode===1?e.deltaY*32:e.deltaY;activeStack.scroll(dy/820)},{passive:false});
@@ -248,7 +255,7 @@ function loadRing(){if(ringStarted)return;ringStarted=true;
   rv.setAttribute("environment-image","assets/studio.hdr");rv.setAttribute("src","assets/ring.glb");setScale(targetScale())}
 rv.addEventListener("load",()=>{applyScale(false);setOrient();rv.classList.add("on")});
 function inertia(){rraf=0;if(drag)return;yaw+=vy;pitch+=vp;vy*=.93;vp*=.93;setOrient();if(Math.abs(vy)+Math.abs(vp)>.01)rraf=requestAnimationFrame(inertia)}
-vcr.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,#calbox,#tg")||vcr.classList.contains("ph"))return;drag=true;lx=e.clientX;ly=e.clientY;vy=vp=0;vcr.setPointerCapture(e.pointerId);vcr.style.cursor="grabbing"});
+vcr.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,#tg,.cdd")||vcr.classList.contains("ph"))return;drag=true;lx=e.clientX;ly=e.clientY;vy=vp=0;vcr.setPointerCapture(e.pointerId);vcr.style.cursor="grabbing"});
 vcr.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
   yaw+=dx*.45;pitch+=dy*.45;vy=dx*.45;vp=dy*.45;setOrient()});
 const end=()=>{if(!drag)return;drag=false;vcr.style.cursor="";if(!rraf)rraf=requestAnimationFrame(inertia)};
@@ -266,13 +273,17 @@ function enterRing(p){loadRing();
   activeStack=p.ph?ringStack:null;if(p.ph)ringStack.reset()}
 function leaveRing(){if(cur.v!=="col")activeStack=null}
 szs.forEach(b=>b.addEventListener("click",()=>{const s=parseFloat(b.dataset.s);selSize=selSize===s?null:s;szs.forEach(x=>x.classList.toggle("on",parseFloat(x.dataset.s)===selSize));applyScale(true)}));
-/* calibration */
-const cb=document.getElementById("calbox"),cr=document.getElementById("calr"),cc=document.getElementById("calcc");
-function calShow(){cc.style.setProperty("--ccw",85.6*cr.value);cc.style.setProperty("--cch",53.98*cr.value)}
-document.getElementById("cal").addEventListener("click",()=>{cr.value=pxmm;calShow();cb.classList.add("on")});
-cr.addEventListener("input",calShow);
-document.getElementById("cal-ok").onclick=()=>{pxmm=+cr.value;try{localStorage.setItem("pxmm",pxmm)}catch(e){}cb.classList.remove("on");applyScale(true)};
-document.getElementById("cal-reset").onclick=()=>{pxmm=96/25.4;try{localStorage.removeItem("pxmm")}catch(e){}cr.value=pxmm;calShow();applyScale(true)};
+/* scale slider */
+const cr=document.getElementById("calr");cr.value=pxmm;
+cr.addEventListener("input",()=>{pxmm=+cr.value;try{localStorage.setItem("pxmm",pxmm)}catch(e){}cancelAnimationFrame(sraf);setScale(targetScale())});
+cr.addEventListener("dblclick",()=>{pxmm=96/25.4;try{localStorage.removeItem("pxmm")}catch(e){}cr.value=pxmm;applyScale(true)});
+/* collections dropdown */
+const COLLECTIONS=[["Collection No. 1","#c-collection"]];
+document.querySelectorAll(".hd").forEach(h=>{const a=h.querySelector(".h1"),d=document.createElement("div");d.className="cdd";
+  COLLECTIONS.forEach(([n,href])=>{const l=document.createElement("a");l.textContent=n;l.href=href;l.className="ul on";d.appendChild(l)});
+  h.appendChild(d);a.setAttribute("href","#");a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();const o=d.classList.contains("open");closeDD();d.classList.toggle("open",!o)})});
+function closeDD(){document.querySelectorAll(".cdd.open").forEach(d=>d.classList.remove("open"))}
+document.addEventListener("click",closeDD);addEventListener("keydown",e=>{if(e.key==="Escape")closeDD()});
 /* warm caches */
 setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>PH.forEach(e=>{new Image().src="assets/photos/"+e[0]+".webp"})),5000);
 route();
