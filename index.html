@@ -93,8 +93,6 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
 #rvwrap{position:absolute;inset:0;pointer-events:none}
 #rv,.ilm{position:fixed;left:50%;top:50%;width:640px;height:640px;transform:translate(-50%,-50%);margin:0;cursor:grab;touch-action:none}
 #v-cr.ph #rv,#v-il.ph .ilm{opacity:0!important;pointer-events:none}
-.ilm.on{transition:opacity .32s ease,transform 1s cubic-bezier(.45,0,.2,1)}
-#v-il[data-part=gold] #ilS,#v-il[data-part=silver] #ilG{opacity:0!important;transform:translate(-50%,calc(-50% - 11vh))}
 #il-rl{transition:opacity .6s ease}#v-il.ph #il-rl{opacity:0;pointer-events:none}
 #il-rl a{cursor:pointer}
 .cdd{position:absolute;left:calc(143*var(--p));top:calc(70*var(--p));padding-top:calc(22*var(--p));z-index:5;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
@@ -173,9 +171,7 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
 </main>
 
 <main class="view" id="v-il" data-part="all">
-  <model-viewer id="ilS" class="ilm" alt="Interlocked rings, drag to rotate" loading="eager" reveal="auto" disable-zoom disable-pan interaction-prompt="none" shadow-intensity="0" tone-mapping="agx" exposure="1"
-    camera-orbit="90deg 90deg 968m" min-camera-orbit="90deg 90deg 968m" max-camera-orbit="90deg 90deg 968m" field-of-view="10deg" min-field-of-view="10deg" max-field-of-view="10deg" orientation="0deg 0deg 0deg" scale="1 1 1"><div slot="progress-bar"></div></model-viewer>
-  <model-viewer id="ilG" class="ilm" alt="" aria-hidden="true" loading="eager" reveal="auto" disable-zoom disable-pan interaction-prompt="none" shadow-intensity="0" tone-mapping="agx" exposure="1"
+  <model-viewer id="ilS" class="ilm" alt="Interlocked rings, drag to rotate" loading="eager" reveal="auto" disable-zoom disable-pan interaction-prompt="none" shadow-intensity="0" tone-mapping="agx" exposure="1.1"
     camera-orbit="90deg 90deg 968m" min-camera-orbit="90deg 90deg 968m" max-camera-orbit="90deg 90deg 968m" field-of-view="10deg" min-field-of-view="10deg" max-field-of-view="10deg" orientation="0deg 0deg 0deg" scale="1 1 1"><div slot="progress-bar"></div></model-viewer>
   <div class="stage" id="il-stage">
     <div class="hd ui"><a class="h1" href="#c-collection">Collections</a><a class="h2" href="#">Custom</a><a class="h3" href="#c-about">About</a></div>
@@ -316,7 +312,7 @@ function leaveRing(){if(cur.v!=="col")activeStack=null}
 szs.forEach(b=>b.addEventListener("click",()=>{const s=parseFloat(b.dataset.s);selSize=s;szs.forEach(x=>x.classList.toggle("on",parseFloat(x.dataset.s)===selSize));applyScale(true)}));
 
 /* ===== interlocked page ===== */
-const ilS=document.getElementById("ilS"),ilG=document.getElementById("ilG"),ILM=[ilS,ilG],vil=document.getElementById("v-il");let ilStarted=false,ilSize=8,ilCur=0,ilSr=0,ilYaw=-35,ilPitch=15,ilVy=0,ilVp=0,ilDrag=false,ilLx=0,ilLy=0,ilRaf=0,ilStack=null,ilLoaded=0;
+const ilS=document.getElementById("ilS"),ILM=[ilS],vil=document.getElementById("v-il");let ilStarted=false,ilSize=8,ilCur=0,ilSr=0,ilYaw=-35,ilPitch=15,ilVy=0,ilVp=0,ilDrag=false,ilLx=0,ilLy=0,ilRaf=0,ilStack=null,ilLoaded=0;
 const ILID=14.04; /* silver ring inner diameter in model units; shown as the selected US size */
 const ILPH=[["il1",813,612],["il2",813,612],["il3",813,612]];
 const ilUnit=()=>(ilS.clientHeight||640)/(2*RAD*Math.tan(FOV/2*Math.PI/180));
@@ -327,8 +323,8 @@ function ilApply(anim){const t=ilTarget();if(!anim||!ilCur){ilSet(t);return}
 const ilOrient=()=>{ilPitch=clamp(ilPitch,-82,82);const o=ilPitch+"deg 0deg "+ilYaw+"deg";ILM.forEach(m=>m.setAttribute("orientation",o))};
 function loadIL(){if(ilStarted)return;ilStarted=true;
   if(!document.querySelector('script[src*="model-viewer"]')){const s=document.createElement("script");s.type="module";s.src="assets/model-viewer.min.js";document.head.appendChild(s)}
-  ILM.forEach(m=>m.setAttribute("environment-image","assets/interlocked.hdr"));ilS.setAttribute("src","assets/interlocked-silver.glb");ilG.setAttribute("src","assets/interlocked-gold.glb");ilSet(ilTarget())}
-ILM.forEach(m=>m.addEventListener("load",()=>{if(++ilLoaded<2)return;ilApply(false);ilOrient();ILM.forEach(x=>x.classList.add("on"))}));
+  ILM.forEach(m=>m.setAttribute("environment-image","assets/interlocked.hdr"));ilS.setAttribute("src","assets/interlocked.glb");ilSet(ilTarget())}
+ILM.forEach(m=>m.addEventListener("load",()=>{ilMats();ilApply(false);ilOrient();ILM.forEach(x=>x.classList.add("on"))}));
 function ilInertia(){ilRaf=0;if(ilDrag)return;ilYaw+=ilVy;ilPitch+=ilVp;ilVy*=.93;ilVp*=.93;ilOrient();if(Math.abs(ilVy)+Math.abs(ilVp)>.01)ilRaf=requestAnimationFrame(ilInertia)}
 vil.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,#ilg,.cdd")||vil.classList.contains("ph"))return;ilDrag=true;ilLx=e.clientX;ilLy=e.clientY;ilVy=ilVp=0;vil.setPointerCapture(e.pointerId);vil.style.cursor="grabbing"});
 vil.addEventListener("pointermove",e=>{if(!ilDrag)return;const dx=e.clientX-ilLx,dy=e.clientY-ilLy;ilLx=e.clientX;ilLy=e.clientY;ilYaw+=dx*.45;ilPitch+=dy*.45;ilVy=dx*.45;ilVp=dy*.45;ilOrient()});
@@ -341,8 +337,16 @@ function enterIL(p){loadIL();vil.classList.toggle("ph",p.ph);
   if(!ilStack)ilStack=makeStack(document.getElementById("pst-il"),ILPH,null);
   activeStack=p.ph?ilStack:null;if(p.ph)ilStack.reset()}
 document.querySelectorAll("#v-il .sz").forEach(b=>b.addEventListener("click",()=>{ilSize=parseFloat(b.dataset.s);document.querySelectorAll("#v-il .sz").forEach(x=>x.classList.toggle("on",parseFloat(x.dataset.s)===ilSize));ilApply(true)}));
-/* gold / silver / both: the other part rises away, fading faster than it moves */
-document.querySelectorAll("#il-rl a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();vil.dataset.part=a.dataset.p;document.querySelectorAll("#il-rl a").forEach(x=>x.classList.toggle("on",x===a))}));
+/* gold / silver / both: the other part fades out in place (one scene, so depth stays correct) */
+let ilMat={},ilFade=0;
+const ILGOLD=[1,.58,.19]; /* gold base colour tuned to the reference render */
+function ilMats(){ilMat={};(ilS.model?ilS.model.materials:[]).forEach(m=>{const k=/002/.test(m.name)?"gold":"silver",f=m.pbrMetallicRoughness.baseColorFactor.slice();if(k==="gold"){f[0]=ILGOLD[0];f[1]=ILGOLD[1];f[2]=ILGOLD[2];m.pbrMetallicRoughness.setBaseColorFactor(f)}ilMat[k]={m,f,a:1}})}
+function ilShow(part){cancelAnimationFrame(ilFade);const t0=performance.now(),want={gold:part==="silver"?0:1,silver:part==="gold"?0:1},from={gold:ilMat.gold?ilMat.gold.a:1,silver:ilMat.silver?ilMat.silver.a:1};
+  for(const k in ilMat)if(want[k]<1||from[k]<1)ilMat[k].m.setAlphaMode("BLEND");
+  const st=now=>{const u=clamp((now-t0)/320),e=u*u*(3-2*u);for(const k in ilMat){const o=ilMat[k],a=from[k]+(want[k]-from[k])*e;o.a=a;o.m.pbrMetallicRoughness.setBaseColorFactor([o.f[0],o.f[1],o.f[2],a])}
+    if(u<1)ilFade=requestAnimationFrame(st);else for(const k in ilMat)if(want[k]>=1)ilMat[k].m.setAlphaMode("OPAQUE")};
+  ilFade=requestAnimationFrame(st)}
+document.querySelectorAll("#il-rl a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();vil.dataset.part=a.dataset.p;document.querySelectorAll("#il-rl a").forEach(x=>x.classList.toggle("on",x===a));ilShow(a.dataset.p)}));
 /* header dropdowns: open on hover, toggle on click */
 const MENUS={h1:["c1",[["Collection No. 1","#c-collection"]]],h2:["c2",[["Interlocked","#c-interlocked"]]]};
 function closeDD(){document.querySelectorAll(".cdd").forEach(d=>d._reset&&d._reset())}
