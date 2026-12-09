@@ -325,7 +325,7 @@ const ilOrient=()=>{ilPitch=clamp(ilPitch,-82,82);const o=ilPitch+"deg 0deg "+il
 function loadIL(){if(ilStarted)return;ilStarted=true;
   if(!document.querySelector('script[src*="model-viewer"]')){const s=document.createElement("script");s.type="module";s.src="assets/model-viewer.min.js";document.head.appendChild(s)}
   ILM.forEach(m=>m.setAttribute("environment-image","assets/interlocked.hdr"));ilS.setAttribute("src","assets/interlocked.glb");ilSet(ilTarget())}
-ILM.forEach(m=>m.addEventListener("load",()=>{ilMats();ilApply(false);ilOrient();ILM.forEach(x=>x.classList.add("on"))}));
+ILM.forEach(m=>m.addEventListener("load",()=>{ilMats();ilAniso(ILAN);ilApply(false);ilOrient();ILM.forEach(x=>x.classList.add("on"))}));
 function ilInertia(){ilRaf=0;if(ilDrag)return;ilYaw+=ilVy;ilPitch+=ilVp;ilVy*=.93;ilVp*=.93;ilOrient();if(Math.abs(ilVy)+Math.abs(ilVp)>.01)ilRaf=requestAnimationFrame(ilInertia)}
 vil.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,#ilg,.cdd")||vil.classList.contains("ph"))return;ilDrag=true;ilLx=e.clientX;ilLy=e.clientY;ilVy=ilVp=0;vil.setPointerCapture(e.pointerId);vil.style.cursor="grabbing"});
 vil.addEventListener("pointermove",e=>{if(!ilDrag)return;const dx=e.clientX-ilLx,dy=e.clientY-ilLy;ilLx=e.clientX;ilLy=e.clientY;ilYaw+=dx*.45;ilPitch+=dy*.45;ilVy=dx*.45;ilVp=dy*.45;ilOrient()});
@@ -340,15 +340,19 @@ function enterIL(p){loadIL();vil.classList.toggle("ph",p.ph);
 document.querySelectorAll("#v-il .sz").forEach(b=>b.addEventListener("click",()=>{ilSize=parseFloat(b.dataset.s);document.querySelectorAll("#v-il .sz").forEach(x=>x.classList.toggle("on",parseFloat(x.dataset.s)===ilSize));ilApply(true)}));
 /* gold / silver / both: the other part fades out in place (one scene, so depth stays correct) */
 let ilMat={},ilFade=0;
-const ILGOLD=[1,.71,.24],ILSIL=.6; /* gold base colour tuned to the reference render */
+const ILGOLD=[1,.71,.24],ILSIL=.6;let ILAN=.6; /* gold base colour tuned to the reference render */
 function ilMats(){ilMat={};(ilS.model?ilS.model.materials:[]).forEach(m=>{const k=/002/.test(m.name)?"gold":"silver",f=m.pbrMetallicRoughness.baseColorFactor.slice();if(k==="gold"){f[0]=ILGOLD[0];f[1]=ILGOLD[1];f[2]=ILGOLD[2];m.pbrMetallicRoughness.setBaseColorFactor(f)}if(k==="silver")m.pbrMetallicRoughness.setRoughnessFactor(ILSIL);ilMat[k]={m,f,a:1}})}
+function ilAniso(v){ILAN=v;const sy=Object.getOwnPropertySymbols(ilS).find(s=>ilS[s]&&ilS[s].traverse&&ilS[s].isScene!==undefined||ilS[s]&&ilS[s].traverse);if(!sy)return;ilS[sy].traverse(o=>{if(o.isMesh&&o.material&&"anisotropy" in o.material&&/^Material$/.test(o.material.name)){o.material.anisotropy=v;o.material.needsUpdate=true}});ilS[sy].queueRender&&ilS[sy].queueRender()}
+window.ilAniso=ilAniso;
 function ilShow(part){cancelAnimationFrame(ilFade);const t0=performance.now(),want={gold:part==="silver"?0:1,silver:part==="gold"?0:1},from={gold:ilMat.gold?ilMat.gold.a:1,silver:ilMat.silver?ilMat.silver.a:1};
   for(const k in ilMat)if(want[k]<1||from[k]<1)ilMat[k].m.setAlphaMode("BLEND");
   const st=now=>{const u=clamp((now-t0)/320),e=u*u*(3-2*u);for(const k in ilMat){const o=ilMat[k],a=from[k]+(want[k]-from[k])*e;o.a=a;o.m.pbrMetallicRoughness.setBaseColorFactor([o.f[0],o.f[1],o.f[2],a])}
     if(u<1)ilFade=requestAnimationFrame(st);else for(const k in ilMat)if(want[k]>=1)ilMat[k].m.setAlphaMode("OPAQUE")};
   ilFade=requestAnimationFrame(st)}
-const ILENV={fog:["assets/interlocked.hdr","agx",1.1],studio:["assets/studio.hdr","neutral",28]};
-document.querySelectorAll("#il-hd a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const c=ILENV[a.dataset.h];ilS.setAttribute("tone-mapping",c[1]);ilS.setAttribute("exposure",c[2]);ilS.setAttribute("environment-image",c[0]);document.querySelectorAll("#il-hd a").forEach(x=>x.classList.toggle("on",x===a))}));
+const ILENV={fog:["assets/interlocked.hdr","agx",1.1,[.617,.578,.539]],studio:["assets/studio.hdr","neutral",28,[.58,.58,.58]]};
+function ilSilver(c){const o=ilMat.silver;if(!o)return;o.f=[c[0],c[1],c[2],1];o.m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],o.a])}
+window.ilSilver=ilSilver;
+document.querySelectorAll("#il-hd a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const c=ILENV[a.dataset.h];ilS.setAttribute("tone-mapping",c[1]);ilS.setAttribute("exposure",c[2]);ilS.setAttribute("environment-image",c[0]);ilSilver(c[3]);document.querySelectorAll("#il-hd a").forEach(x=>x.classList.toggle("on",x===a))}));
 document.querySelectorAll("#il-rl a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();vil.dataset.part=a.dataset.p;document.querySelectorAll("#il-rl a").forEach(x=>x.classList.toggle("on",x===a));ilShow(a.dataset.p)}));
 /* header dropdowns: open on hover, toggle on click */
 const MENUS={h1:["c1",[["Collection No. 1","#c-collection"]]],h2:["c2",[["Interlocked","#c-interlocked"]]]};
