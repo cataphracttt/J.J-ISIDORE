@@ -93,8 +93,8 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
 #rvwrap{position:absolute;inset:0;pointer-events:none}
 #rv,.ilm{position:fixed;left:50%;top:50%;width:640px;height:640px;transform:translate(-50%,-50%);margin:0;cursor:grab;touch-action:none}
 #v-cr.ph #rv,#v-il.ph .ilm{opacity:0!important;pointer-events:none}
-#il-rl{transition:opacity .6s ease}#v-il.ph #il-rl{opacity:0;pointer-events:none}
-#il-rl a{cursor:pointer}
+#il-rl,#il-hd{transition:opacity .6s ease}#v-il.ph #il-rl,#v-il.ph #il-hd{opacity:0;pointer-events:none}
+#il-rl a,#il-hd a{cursor:pointer}
 .cdd{position:absolute;left:calc(143*var(--p));top:calc(70*var(--p));padding-top:calc(22*var(--p));z-index:5;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
 .cdd.c2{left:calc(356*var(--p))}
 .cdd.open{opacity:1;visibility:visible;transition:opacity .35s ease}
@@ -180,6 +180,7 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
     <div class="ui txt" style="top:calc(470*var(--p))"><b>Interlocked</b><b style="margin-top:calc(14*var(--p))">Otherwize separate 925<br>silver and 10k gold rings<br>interlock to become one.<br>A set of two made for a<br>very special friend.</b></div>
     <div class="ui" id="ilg" style="left:0;top:0"><button class="ui ul" id="il-p" style="left:calc(143*var(--p));top:calc(683*var(--p));transform:translateY(-50%);line-height:1">Photos</button><button class="ui ul on" id="il-r" style="left:calc(297.5*var(--p));top:calc(683*var(--p));transform:translateY(-50%);line-height:1">Ring</button></div>
     <div class="rl ui" id="il-rl"><a class="ul on" data-p="all" href="#c-interlocked" style="top:calc(465*var(--p))">Interlocked</a><a class="ul" data-p="gold" href="#c-interlocked" style="top:calc(501*var(--p))">Gold</a><a class="ul" data-p="silver" href="#c-interlocked" style="top:calc(537*var(--p))">Silver</a></div>
+    <div class="rl ui" id="il-hd"><a class="ul on" data-h="fog" href="#c-interlocked" style="top:calc(645*var(--p))">Fog</a><a class="ul" data-h="studio" href="#c-interlocked" style="top:calc(681*var(--p))">Studio</a></div>
     <div class="pst" id="pst-il"></div>
   </div>
 </main>
@@ -314,7 +315,7 @@ szs.forEach(b=>b.addEventListener("click",()=>{const s=parseFloat(b.dataset.s);s
 /* ===== interlocked page ===== */
 const ilS=document.getElementById("ilS"),ILM=[ilS],vil=document.getElementById("v-il");let ilStarted=false,ilSize=8,ilCur=0,ilSr=0,ilYaw=-35,ilPitch=15,ilVy=0,ilVp=0,ilDrag=false,ilLx=0,ilLy=0,ilRaf=0,ilStack=null,ilLoaded=0;
 const ILID=14.04; /* silver ring inner diameter in model units; shown as the selected US size */
-const ILPH=[["il1",813,612],["il2",813,612],["il3",813,612]];
+const ILPH=[["il-a1",813,612],["il-a2",813,612],["il-a3",813,612]];
 const ilUnit=()=>(ilS.clientHeight||640)/(2*RAD*Math.tan(FOV/2*Math.PI/180));
 const ilTarget=()=>pxmm*IDMM[ilSize]/ILID/ilUnit();
 const ilSet=k=>{ilCur=k;ILM.forEach(m=>m.setAttribute("scale",k+" "+k+" "+k))};
@@ -339,13 +340,15 @@ function enterIL(p){loadIL();vil.classList.toggle("ph",p.ph);
 document.querySelectorAll("#v-il .sz").forEach(b=>b.addEventListener("click",()=>{ilSize=parseFloat(b.dataset.s);document.querySelectorAll("#v-il .sz").forEach(x=>x.classList.toggle("on",parseFloat(x.dataset.s)===ilSize));ilApply(true)}));
 /* gold / silver / both: the other part fades out in place (one scene, so depth stays correct) */
 let ilMat={},ilFade=0;
-const ILGOLD=[1,.58,.19]; /* gold base colour tuned to the reference render */
-function ilMats(){ilMat={};(ilS.model?ilS.model.materials:[]).forEach(m=>{const k=/002/.test(m.name)?"gold":"silver",f=m.pbrMetallicRoughness.baseColorFactor.slice();if(k==="gold"){f[0]=ILGOLD[0];f[1]=ILGOLD[1];f[2]=ILGOLD[2];m.pbrMetallicRoughness.setBaseColorFactor(f)}ilMat[k]={m,f,a:1}})}
+const ILGOLD=[1,.71,.24],ILSIL=.6; /* gold base colour tuned to the reference render */
+function ilMats(){ilMat={};(ilS.model?ilS.model.materials:[]).forEach(m=>{const k=/002/.test(m.name)?"gold":"silver",f=m.pbrMetallicRoughness.baseColorFactor.slice();if(k==="gold"){f[0]=ILGOLD[0];f[1]=ILGOLD[1];f[2]=ILGOLD[2];m.pbrMetallicRoughness.setBaseColorFactor(f)}if(k==="silver")m.pbrMetallicRoughness.setRoughnessFactor(ILSIL);ilMat[k]={m,f,a:1}})}
 function ilShow(part){cancelAnimationFrame(ilFade);const t0=performance.now(),want={gold:part==="silver"?0:1,silver:part==="gold"?0:1},from={gold:ilMat.gold?ilMat.gold.a:1,silver:ilMat.silver?ilMat.silver.a:1};
   for(const k in ilMat)if(want[k]<1||from[k]<1)ilMat[k].m.setAlphaMode("BLEND");
   const st=now=>{const u=clamp((now-t0)/320),e=u*u*(3-2*u);for(const k in ilMat){const o=ilMat[k],a=from[k]+(want[k]-from[k])*e;o.a=a;o.m.pbrMetallicRoughness.setBaseColorFactor([o.f[0],o.f[1],o.f[2],a])}
     if(u<1)ilFade=requestAnimationFrame(st);else for(const k in ilMat)if(want[k]>=1)ilMat[k].m.setAlphaMode("OPAQUE")};
   ilFade=requestAnimationFrame(st)}
+const ILENV={fog:["assets/interlocked.hdr","agx",1.1],studio:["assets/studio.hdr","neutral",28]};
+document.querySelectorAll("#il-hd a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const c=ILENV[a.dataset.h];ilS.setAttribute("tone-mapping",c[1]);ilS.setAttribute("exposure",c[2]);ilS.setAttribute("environment-image",c[0]);document.querySelectorAll("#il-hd a").forEach(x=>x.classList.toggle("on",x===a))}));
 document.querySelectorAll("#il-rl a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();vil.dataset.part=a.dataset.p;document.querySelectorAll("#il-rl a").forEach(x=>x.classList.toggle("on",x===a));ilShow(a.dataset.p)}));
 /* header dropdowns: open on hover, toggle on click */
 const MENUS={h1:["c1",[["Collection No. 1","#c-collection"]]],h2:["c2",[["Interlocked","#c-interlocked"]]]};
