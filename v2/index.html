@@ -103,6 +103,7 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
 .cdd a{display:block;line-height:calc(26*var(--p));white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.view,.dd a{transition-duration:.01s}}
 
+#sw a:nth-child(3){background:#000}
 /* ===== v2: collection page (A regular scroll / B split columns) ===== */
 :root{--W:min(100vw,177.78vh)}
 #sw2{position:fixed;z-index:50;top:calc(27px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));display:flex;gap:4px;opacity:0;pointer-events:none;transition:opacity .5s ease}
@@ -133,7 +134,7 @@ body[data-v=c-collection] #sw2 a:nth-child(1),body[data-v=c-collection-b] #sw2 a
 </style>
 </head>
 <body data-v="a">
-<nav id="sw" aria-label="Pages"><a href="#c" aria-label="Main page"></a><a href="#b" aria-label="Portrait page"></a></nav>
+<nav id="sw" aria-label="Pages"><a href="../#c" aria-label="Main page"></a><a href="../#b" aria-label="Portrait page"></a><a href="#c" aria-label="Main page, new layout"></a></nav>
 <nav id="sw2" aria-label="Collection layout"><a href="#c-collection" aria-label="Regular scroll"></a><a href="#c-collection-b" aria-label="Split column scroll"></a></nav>
 
 <main class="view on" id="v-a">
