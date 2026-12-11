@@ -16,7 +16,7 @@ Pages:
 ## v2 (`/v2/`)
 Reached from the third box of the top-left page switcher (the original site gets the same box). Inside v2 the first two boxes go back to the original main and portrait pages.
 Clone of the main site with the new layout: Helvetica Neue LT Pro Light 14px at +10 tracking, header with nav on the left and "John & Jane  Isidore" on the right, and the Collection No. 1 page rebuilt from the artboard. It shares `../assets` with the main site.
-- `#c-collection` regular scroll (everything scrolls as one page); `#c-collection-b` left and right photo columns scroll separately; `#c-collection-c` both columns move together until the first right photo is centred (before the next one peeks), then the column under the cursor scrolls on its own. C has no white header bar and the fixed text inverts over photos. The three-box grey switcher under the page switcher toggles A / B / C.
+- `#c-collection` regular scroll (everything scrolls as one page); `#c-collection-b` left and right photo columns scroll separately; `#c-collection-c` both columns move together until the first right photo is centred (before the next one peeks), then the column under the cursor scrolls on its own. C has no white header bar; the fixed text stays black and the photos pass over it. The three-box grey switcher under the page switcher toggles A / B / C.
 - Ring and Interlocked pages follow the new artboard (sizes without a heading, rings list on the left, photos anchored at x 439 under the header).
 
 ## Rings (both mains)

@@ -134,13 +134,12 @@ body[data-v=c-collection] #sw2 a:nth-child(1),body[data-v=c-collection-b] #sw2 a
 #v-col.vb .rl a{pointer-events:auto}
 #v-col.vb .hd::before{content:"";position:absolute;left:calc(-50vw + 50%);top:0;width:100vw;height:calc(52*var(--p));background:#fff;z-index:-1}
 #v-col .hd{z-index:3}
-/* C: both columns move together until the first right photo is centred, then the one under the cursor moves; no header band, text inverts over photos */
+/* C: both columns move together until the first right photo is centred, then the one under the cursor moves; no header band, photos pass over the black text */
 #v-col.vc #col-stage{background:#fff}
 #v-col.vc .colc{overflow:hidden;touch-action:none}
 #v-col.vc .hd::before{display:none}
-#v-col.vc .hd,#v-col.vc .txt,#v-col.vc .rl{mix-blend-mode:difference}
-#v-col.vc .ui,#v-col.vc .hd a,#v-col.vc .rl a,#v-col.vc .txt b{color:#fff}
-#v-col.vc .ul.on{text-decoration-color:#fff}
+#v-col.vc .hd,#v-col.vc .txt,#v-col.vc .rl{z-index:1}
+#v-col.vc .colc{z-index:2}
 html.v4g{--ui:"Mudac Book","Helvetica Neue",Helvetica,Arial,sans-serif;--fsz:16;--lh:19;--ls:.01em;--hdt:25;--txt:431;--tg:19;--rld:0}
 html.v4s{--ui:"Sabon LT",Georgia,"Times New Roman",serif;--fsz:14.4;--lh:17;--ls:.01em;--hdt:26;--txt:434;--tg:21;--rld:1.5}
 html.v4s .jn{font-style:italic}

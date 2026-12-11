@@ -132,13 +132,12 @@ body[data-v=c-collection] #sw2 a:nth-child(1),body[data-v=c-collection-b] #sw2 a
 #v-col.vb .rl a{pointer-events:auto}
 #v-col.vb .hd::before{content:"";position:absolute;left:calc(-50vw + 50%);top:0;width:100vw;height:calc(96*var(--p));background:#fff;z-index:-1}
 #v-col .hd{z-index:3}
-/* C: both columns move together until the first right photo is centred, then the one under the cursor moves; no header band, text inverts over photos */
+/* C: both columns move together until the first right photo is centred, then the one under the cursor moves; no header band, photos pass over the black text */
 #v-col.vc #col-stage{background:#fff}
 #v-col.vc .colc{overflow:hidden;touch-action:none}
 #v-col.vc .hd::before{display:none}
-#v-col.vc .hd,#v-col.vc .txt,#v-col.vc .rl{mix-blend-mode:difference}
-#v-col.vc .ui,#v-col.vc .hd a,#v-col.vc .rl a,#v-col.vc .txt b{color:#fff}
-#v-col.vc .ul.on{text-decoration-color:#fff}
+#v-col.vc .hd,#v-col.vc .txt,#v-col.vc .rl{z-index:1}
+#v-col.vc .colc{z-index:2}
 </style>
 </head>
 <body data-v="a">
