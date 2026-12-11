@@ -95,6 +95,7 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
 #rvwrap{position:absolute;inset:0;pointer-events:none}
 #rv,.ilm{position:fixed;left:50%;top:50%;width:640px;height:640px;transform:translate(-50%,-50%);margin:0;cursor:grab;touch-action:none}
 #v-cr.ph #rv,#v-il.ph .ilm{opacity:0!important;pointer-events:none}
+#rt{position:absolute;inset:0;z-index:3;transition:opacity .6s ease;opacity:0;pointer-events:none}#rt a{display:block;position:absolute;left:calc(85*var(--p));transform:translateY(-50%);line-height:1;cursor:pointer;pointer-events:none}#v-cr.t4:not(.ph) #rt{opacity:1}#v-cr.t4:not(.ph) #rt a{pointer-events:auto}
 #il-rl,#il-hd{transition:opacity .6s ease}#v-il.ph #il-rl,#v-il.ph #il-hd{opacity:0;pointer-events:none}
 #il-rl a,#il-hd a{cursor:pointer}
 .cdd{position:absolute;left:calc(85*var(--p));top:calc(70*var(--p));padding-top:calc(22*var(--p));z-index:5;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
@@ -110,7 +111,7 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
 body[data-v^=c-collection] #sw2{opacity:.4;pointer-events:auto}
 #sw2 a{width:11px;height:11px;border:1px solid var(--line);background:transparent;transition:background .5s ease,border-color .5s ease}
 #sw2 a:hover{border-color:currentColor}
-body[data-v=c-collection] #sw2 a:nth-child(1),body[data-v=c-collection-b] #sw2 a:nth-child(2){background:#000}
+body[data-v=c-collection] #sw2 a:nth-child(1),body[data-v=c-collection-b] #sw2 a:nth-child(2),body[data-v=c-collection-c] #sw2 a:nth-child(3){background:#000}
 #colscroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;touch-action:pan-y;overscroll-behavior:contain}
 #colscroll::-webkit-scrollbar{display:none}
 #col-stage{position:relative;width:var(--W);height:calc(5839*var(--W)/1920);margin:0 auto;container-type:inline-size}
@@ -131,11 +132,18 @@ body[data-v=c-collection] #sw2 a:nth-child(1),body[data-v=c-collection-b] #sw2 a
 #v-col.vb .rl a{pointer-events:auto}
 #v-col.vb .hd::before{content:"";position:absolute;left:calc(-50vw + 50%);top:0;width:100vw;height:calc(96*var(--p));background:#fff;z-index:-1}
 #v-col .hd{z-index:3}
+/* C: both columns move together until the first right photo is centred, then the one under the cursor moves; no header band, text inverts over photos */
+#v-col.vc #col-stage{background:#fff}
+#v-col.vc .colc{overflow:hidden;touch-action:none}
+#v-col.vc .hd::before{display:none}
+#v-col.vc .hd,#v-col.vc .txt,#v-col.vc .rl{mix-blend-mode:difference}
+#v-col.vc .ui,#v-col.vc .hd a,#v-col.vc .rl a,#v-col.vc .txt b{color:#fff}
+#v-col.vc .ul.on{text-decoration-color:#fff}
 </style>
 </head>
 <body data-v="a">
 <nav id="sw" aria-label="Pages"><a href="../#c" aria-label="Main page"></a><a href="../#b" aria-label="Portrait page"></a><a href="#c" aria-label="Main page, new layout"></a></nav>
-<nav id="sw2" aria-label="Collection layout"><a href="#c-collection" aria-label="Regular scroll"></a><a href="#c-collection-b" aria-label="Split column scroll"></a></nav>
+<nav id="sw2" aria-label="Collection layout"><a href="#c-collection" aria-label="Regular scroll"></a><a href="#c-collection-b" aria-label="Split column scroll"></a><a href="#c-collection-c" aria-label="Linked, then independent scroll"></a></nav>
 
 <main class="view on" id="v-a">
   <div class="stage" id="stage">
@@ -198,12 +206,13 @@ body[data-v=c-collection] #sw2 a:nth-child(1),body[data-v=c-collection-b] #sw2 a
     <div class="ui txt"><b>Collection No. 1</b><b>set in unimagined worlds following<br>two travellers through their journey<br>collecting 5 sterling silver rings</b></div>
     <div class="ui" id="tg" style="left:0;top:0"><button class="ui ul" id="tg-p" style="left:calc(85*var(--p));top:calc(620*var(--p));transform:translateY(-50%);line-height:1">Photos</button><button class="ui ul on" id="tg-r" style="left:calc(243*var(--p));top:calc(620*var(--p));transform:translateY(-50%);line-height:1">Ring</button></div>
     <div class="rl ui"><a class="ul" data-r="1" href="#c-ring-1" style="top:calc(797*var(--p))">Ring 1</a><a class="ul" data-r="2" href="#c-ring-2" style="top:calc(833*var(--p))">Ring 2</a><a class="ul" data-r="3" href="#c-ring-3" style="top:calc(869*var(--p))">Ring 3</a><a class="ul" data-r="4" href="#c-ring-4" style="top:calc(905*var(--p))">Ring 4</a><a class="ul" data-r="5" href="#c-ring-5" style="top:calc(941*var(--p))">Ring 5</a></div>
+    <div class="ui" id="rt"><a class="ul on" data-t="2k" href="#" style="top:calc(1013*var(--p))">2048px</a><a class="ul" data-t="4k" href="#" style="top:calc(1049*var(--p))">4K</a></div>
     <div class="pst" id="pst-cr"></div>
   </div>
 </main>
 
 <main class="view" id="v-il" data-part="all">
-  <model-viewer id="ilS" class="ilm" alt="Interlocked rings, drag to rotate" loading="eager" reveal="auto" disable-zoom disable-pan interaction-prompt="none" shadow-intensity="0" tone-mapping="agx" exposure="1.1"
+  <model-viewer id="ilS" class="ilm" alt="Interlocked rings, drag to rotate" loading="eager" reveal="auto" disable-zoom disable-pan interaction-prompt="none" shadow-intensity="0" tone-mapping="agx" exposure=".38"
     camera-orbit="90deg 90deg 968m" min-camera-orbit="90deg 90deg 968m" max-camera-orbit="90deg 90deg 968m" field-of-view="10deg" min-field-of-view="10deg" max-field-of-view="10deg" orientation="0deg 0deg 0deg" scale="1 1 1"><div slot="progress-bar"></div></model-viewer>
   <div class="stage" id="il-stage">
     <div class="hd ui"><a class="h1" href="#c-collection">Collections</a><a class="h2" href="#">Custom</a><a class="h3" href="#c-about">About</a><a class="h4" href="#c">John &amp; Jane&nbsp; Isidore</a></div>
@@ -226,7 +235,7 @@ function parse(h){
   if(h==="c-menu"||h==="c-menu-jane"||h==="c-menu-isi")return{v:"c",k:h};
   if(h==="c-about")return{v:"about",k:h};
   if(h==="c-interlocked"||h==="c-interlocked-photos")return{v:"il",k:h,ph:h.endsWith("photos")};
-  if(h==="c-collection"||h==="c-collection-b")return{v:"col",k:h,b:h.endsWith("-b")};
+  if(h==="c-collection"||h==="c-collection-b"||h==="c-collection-c")return{v:"col",k:h,b:!h.endsWith("n"),c:h.endsWith("-c")};
   const m=/^c-ring(?:-([1-5]))?(-photos)?$/.exec(h);if(m)return{v:"cr",k:h,n:+(m[1]||1),ph:!!m[2]};
   if(h==="a"||h==="b"||h==="c"||h==="blank")return{v:h,k:h};return{v:"c",k:"c"}}
 let cur={v:"a"},readyT=0,uT=0,zT=0,prevK="a",lastX=null,lastY=null;
@@ -311,7 +320,23 @@ function hlRings(sc){hlSc=sc;const p=document.getElementById("col-stage").client
     const d=mid<y[0]?y[0]-mid:mid>y[1]?mid-y[1]:0;if(d<bd){bd=d;best=e}});
   best&&ringsEl.forEach(a=>a.classList.toggle("on",best[3].includes(+a.dataset.r)))}
 [colsc,colL,colR].forEach(sc=>sc.addEventListener("scroll",()=>hlRings(sc),{passive:true}));
-function enterCol(p){vcol.classList.toggle("vb",!!p.b);activeStack=null;colsc.scrollTop=colL.scrollTop=colR.scrollTop=0;hlRings(p.b?colL:colsc)}
+function enterCol(p){vcol.classList.toggle("vb",!!p.b);vcol.classList.toggle("vc",!!p.c);activeStack=null;colsc.scrollTop=colL.scrollTop=colR.scrollTop=0;cJoin=true;cT.l=cT.r=cP.l=cP.r=0;hlRings(p.b?colL:colsc)}
+/* ===== collection C: columns move together until the first right photo is centred (before the next one peeks), then independently under the cursor ===== */
+let cJoin=true,cRaf=0;const cT={l:0,r:0},cP={l:0,r:0};
+const cMax=sc=>Math.max(0,sc.scrollHeight-sc.clientHeight);
+function cLock(){const st=document.getElementById("col-stage"),p=st.clientWidth/1920,H=st.clientHeight;return Math.max(0,Math.min((1141+999/2)*p-H/2,2166*p-H))}
+function cStep(){cRaf=0;let go=false;for(const k of["l","r"]){const d=cT[k]-cP[k];if(Math.abs(d)>.4){cP[k]+=d*.2;go=true}else cP[k]=cT[k]}
+  colL.scrollTop=cP.l;colR.scrollTop=cP.r;if(go)cRaf=requestAnimationFrame(cStep)}
+function cMove(dy,x){const S=cLock(),st=document.getElementById("col-stage").getBoundingClientRect(),right=x>st.left+1140*st.width/1920;
+  if(cJoin){const g=cT.l+dy;if(g<=S){cT.l=cT.r=Math.max(0,g);dy=0}else{cT.l=cT.r=S;dy=g-S;cJoin=false}}
+  if(!cJoin&&dy){const k=right?"r":"l",o=right?"l":"r",sc=right?colR:colL,want=cT[k]+dy;cT[k]=Math.max(S,Math.min(cMax(sc),want));
+    if(dy<0&&want<S&&cT[o]<=S){cJoin=true;cT.l=cT.r=Math.max(0,want)}}
+  if(!cRaf)cRaf=requestAnimationFrame(cStep)}
+vcol.addEventListener("wheel",e=>{if(!vcol.classList.contains("vc")||e.ctrlKey)return;e.preventDefault();
+  cMove(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1),e.clientX)},{passive:false});
+let cTy=null;vcol.addEventListener("touchstart",e=>{cTy=e.touches[0].clientY},{passive:true});
+vcol.addEventListener("touchmove",e=>{if(!vcol.classList.contains("vc")||cTy==null)return;const y=e.touches[0].clientY;cMove(cTy-y,e.touches[0].clientX);cTy=y;e.preventDefault()},{passive:false});
+addEventListener("keydown",e=>{if(!vcol.classList.contains("vc")||!vcol.classList.contains("on"))return;const d={ArrowDown:90,ArrowUp:-90,PageDown:innerHeight*.85,PageUp:-innerHeight*.85," ":innerHeight*.85}[e.key];if(d==null)return;e.preventDefault();cMove(d,lastX==null?innerWidth*.7:lastX)});
 /* ===== ring page ===== */
 const rv=document.getElementById("rv"),vcr=document.getElementById("v-cr");let ringStarted=false;
 const ID0=18.1,FOV=10,RAD=968; /* native inner diameter (mm = model units), camera field of view and radius */
@@ -326,10 +351,19 @@ function setScale(k){curScale=k;rv.setAttribute("scale",k+" "+k+" "+k)}
 function applyScale(anim){tgtScale=targetScale();if(!anim||!curScale){setScale(tgtScale);return}
   cancelAnimationFrame(sraf);let t0=performance.now(),k0=curScale;const step=now=>{const t=clamp((now-t0)/900),e=1-Math.pow(1-t,3);setScale(k0+(tgtScale-k0)*e);if(t<1)sraf=requestAnimationFrame(step)};sraf=requestAnimationFrame(step)}
 function setOrient(){pitch=clamp(pitch,-82,82);rv.setAttribute("orientation",pitch+"deg 0deg "+yaw+"deg")}
-function loadRing(){if(ringStarted)return;ringStarted=true;
-  const s=document.createElement("script");s.type="module";s.src="../assets/model-viewer.min.js";document.head.appendChild(s);
-  rv.setAttribute("environment-image","../assets/studio.hdr");rv.setAttribute("src","../assets/ring.glb");setScale(targetScale())}
-rv.addEventListener("load",()=>{applyScale(false);setOrient();rv.classList.add("on")});
+const RINGSRC={1:"../assets/ring.glb",2:"../assets/brain.glb",3:"../assets/bone.glb",4:"../assets/orchid-big.glb",5:"../assets/orchid-small.glb"};
+let ringSrcN=0,ringTex="2k",tex2k=null,tex4k=null;
+function loadRing(n){n=n||1;
+  if(!ringStarted){ringStarted=true;const s=document.createElement("script");s.type="module";s.src="../assets/model-viewer.min.js";document.head.appendChild(s);rv.setAttribute("environment-image","../assets/studio.hdr")}
+  if(ringSrcN!==n){ringSrcN=n;rv.classList.remove("on");tex2k=null;rv.setAttribute("src",RINGSRC[n]);setScale(targetScale())}}
+/* ring 4 only: temporary switch between the embedded 2048px normal map and the 4K one */
+const ringMat=()=>rv.model&&rv.model.materials.find(x=>/^Norm/.test(x.name)&&x.normalTexture);
+async function ringTexApply(){const m=ringMat();if(!m||ringSrcN!==4)return;
+  try{if(ringTex==="4k"){if(!tex4k)tex4k=await rv.createTexture("../assets/orchid-big-4k.webp","image/webp");if(ringTex==="4k"&&ringSrcN===4)m.normalTexture.setTexture(tex4k)}
+    else if(tex2k)m.normalTexture.setTexture(tex2k)}catch(e){console.error(e)}}
+function ringTexInit(){const m=ringMat();tex2k=m?m.normalTexture.texture:null;if(ringSrcN===4&&ringTex==="4k")ringTexApply()}
+rv.addEventListener("load",()=>{applyScale(false);setOrient();ringTexInit();rv.classList.add("on")});
+document.querySelectorAll("#rt a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();ringTex=a.dataset.t;document.querySelectorAll("#rt a").forEach(x=>x.classList.toggle("on",x===a));ringTexApply()}));
 function inertia(){rraf=0;if(drag)return;yaw+=vy;pitch+=vp;vy*=.93;vp*=.93;setOrient();if(Math.abs(vy)+Math.abs(vp)>.01)rraf=requestAnimationFrame(inertia)}
 vcr.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,#tg,.cdd")||vcr.classList.contains("ph"))return;drag=true;lx=e.clientX;ly=e.clientY;vy=vp=0;vcr.setPointerCapture(e.pointerId);vcr.style.cursor="grabbing"});
 vcr.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
@@ -338,7 +372,7 @@ const end=()=>{if(!drag)return;drag=false;vcr.style.cursor="";if(!rraf)rraf=requ
 vcr.addEventListener("pointerup",end);vcr.addEventListener("pointercancel",end);
 let ringStack=null,ringN=0;
 const rlCr=document.querySelectorAll("#v-cr .rl a"),szs=document.querySelectorAll("#v-cr .sz");
-function enterRing(p){loadRing();
+function enterRing(p){loadRing(p.n);vcr.classList.toggle("t4",p.n===4);
   rlCr.forEach(a=>a.classList.toggle("on",+a.dataset.r===p.n));
   vcr.classList.toggle("ph",p.ph);
   document.getElementById("tg-r").classList.toggle("on",!p.ph);document.getElementById("tg-p").classList.toggle("on",p.ph);
@@ -363,7 +397,7 @@ const ilOrient=()=>{ilPitch=clamp(ilPitch,-82,82);const o=ilPitch+"deg 0deg "+il
 function loadIL(){if(ilStarted)return;ilStarted=true;
   if(!document.querySelector('script[src*="model-viewer"]')){const s=document.createElement("script");s.type="module";s.src="../assets/model-viewer.min.js";document.head.appendChild(s)}
   ILM.forEach(m=>m.setAttribute("environment-image","../assets/interlocked.hdr"));ilS.setAttribute("src","../assets/interlocked.glb");ilSet(ilTarget())}
-ILM.forEach(m=>m.addEventListener("load",()=>{ilMats();ilAniso(ILAN);ilApply(false);ilOrient();ILM.forEach(x=>x.classList.add("on"))}));
+ILM.forEach(m=>m.addEventListener("load",()=>{ilMats();ilSilver(ILENV.fog[3]);ilAniso(ILAN);ilApply(false);ilOrient();ILM.forEach(x=>x.classList.add("on"))}));
 function ilInertia(){ilRaf=0;if(ilDrag)return;ilYaw+=ilVy;ilPitch+=ilVp;ilVy*=.93;ilVp*=.93;ilOrient();if(Math.abs(ilVy)+Math.abs(ilVp)>.01)ilRaf=requestAnimationFrame(ilInertia)}
 vil.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,#ilg,.cdd")||vil.classList.contains("ph"))return;ilDrag=true;ilLx=e.clientX;ilLy=e.clientY;ilVy=ilVp=0;vil.setPointerCapture(e.pointerId);vil.style.cursor="grabbing"});
 vil.addEventListener("pointermove",e=>{if(!ilDrag)return;const dx=e.clientX-ilLx,dy=e.clientY-ilLy;ilLx=e.clientX;ilLy=e.clientY;ilYaw+=dx*.45;ilPitch+=dy*.45;ilVy=dx*.45;ilVp=dy*.45;ilOrient()});
@@ -378,16 +412,23 @@ function enterIL(p){loadIL();vil.classList.toggle("ph",p.ph);
 document.querySelectorAll("#v-il .sz").forEach(b=>b.addEventListener("click",()=>{ilSize=parseFloat(b.dataset.s);document.querySelectorAll("#v-il .sz").forEach(x=>x.classList.toggle("on",parseFloat(x.dataset.s)===ilSize));ilApply(true)}));
 /* gold / silver / both: the other part fades out in place (one scene, so depth stays correct) */
 let ilMat={},ilFade=0;
-const ILGOLD=[1,.71,.24],ILSIL=.6;let ILAN=.6; /* gold base colour tuned to the reference render */
-function ilMats(){ilMat={};(ilS.model?ilS.model.materials:[]).forEach(m=>{const k=/002/.test(m.name)?"gold":"silver",f=m.pbrMetallicRoughness.baseColorFactor.slice();if(k==="gold"){f[0]=ILGOLD[0];f[1]=ILGOLD[1];f[2]=ILGOLD[2];m.pbrMetallicRoughness.setBaseColorFactor(f)}if(k==="silver")m.pbrMetallicRoughness.setRoughnessFactor(ILSIL);ilMat[k]={m,f,a:1}})}
-function ilAniso(v){ILAN=v;const sy=Object.getOwnPropertySymbols(ilS).find(s=>ilS[s]&&ilS[s].traverse&&ilS[s].isScene!==undefined||ilS[s]&&ilS[s].traverse);if(!sy)return;ilS[sy].traverse(o=>{if(o.isMesh&&o.material&&"anisotropy" in o.material&&/^Material$/.test(o.material.name)){o.material.anisotropy=v;o.material.needsUpdate=true}});ilS[sy].queueRender&&ilS[sy].queueRender()}
+/* Blender Metallic BSDF values (silver: rough .391, aniso 1, rot .541; gold: rough .182, aniso .882, rot 0) mapped to glTF anisotropy and fitted against Cycles renders; tangents are radial about the vertical axis like Blender's default */
+const ILGOLD=[.85,.67,.32];let ILSIL=.3,ILGR=.16,ILAN=.8,ILGA=.24,ILRS=.2577,ILRG=0; /* gold base colour tuned to the reference render */
+function ilMats(){ilMat={};(ilS.model?ilS.model.materials:[]).forEach(m=>{const k=/002/.test(m.name)?"gold":"silver",f=m.pbrMetallicRoughness.baseColorFactor.slice();if(k==="gold"){f[0]=ILGOLD[0];f[1]=ILGOLD[1];f[2]=ILGOLD[2];m.pbrMetallicRoughness.setBaseColorFactor(f)}m.pbrMetallicRoughness.setRoughnessFactor(k==="gold"?ILGR:ILSIL);ilMat[k]={m,f,a:1}})}
+const ilScn=()=>{const sy=Object.getOwnPropertySymbols(ilS).find(k=>ilS[k]&&ilS[k].traverse);return sy?ilS[sy]:null};
+function ilAniso(v){if(v!=null)ILAN=v;const sc=ilScn();if(!sc)return;sc.traverse(o=>{if(o.isMesh&&o.material&&"anisotropy" in o.material){const g=/002/.test(o.material.name);o.material.anisotropy=g?ILGA:ILAN;o.material.anisotropyRotation=g?ILRG:ILRS;o.material.needsUpdate=true}});sc.queueRender&&sc.queueRender()}
+window.ilParams=p=>{if("sr" in p){ILSIL=p.sr;ilMat.silver&&ilMat.silver.m.pbrMetallicRoughness.setRoughnessFactor(ILSIL)}
+  if("gr" in p){ILGR=p.gr;ilMat.gold&&ilMat.gold.m.pbrMetallicRoughness.setRoughnessFactor(ILGR)}
+  if("sa" in p)ILAN=p.sa;if("ga" in p)ILGA=p.ga;if("rs" in p)ILRS=p.rs;if("rg" in p)ILRG=p.rg;
+  if(p.sc)ilSilver(p.sc);if(p.gc){const o=ilMat.gold;if(o){o.f=[p.gc[0],p.gc[1],p.gc[2],1];o.m.pbrMetallicRoughness.setBaseColorFactor([p.gc[0],p.gc[1],p.gc[2],o.a])}}
+  ilAniso()};
 window.ilAniso=ilAniso;
 function ilShow(part){cancelAnimationFrame(ilFade);const t0=performance.now(),want={gold:part==="silver"?0:1,silver:part==="gold"?0:1},from={gold:ilMat.gold?ilMat.gold.a:1,silver:ilMat.silver?ilMat.silver.a:1};
   for(const k in ilMat)if(want[k]<1||from[k]<1)ilMat[k].m.setAlphaMode("BLEND");
   const st=now=>{const u=clamp((now-t0)/320),e=u*u*(3-2*u);for(const k in ilMat){const o=ilMat[k],a=from[k]+(want[k]-from[k])*e;o.a=a;o.m.pbrMetallicRoughness.setBaseColorFactor([o.f[0],o.f[1],o.f[2],a])}
     if(u<1)ilFade=requestAnimationFrame(st);else for(const k in ilMat)if(want[k]>=1)ilMat[k].m.setAlphaMode("OPAQUE")};
   ilFade=requestAnimationFrame(st)}
-const ILENV={fog:["../assets/interlocked.hdr","agx",1.1,[.617,.578,.539]],studio:["../assets/studio.hdr","neutral",28,[.58,.58,.58]]};
+const ILENV={fog:["../assets/interlocked.hdr","agx",.38,[.55,.59,.66]],studio:["../assets/studio.hdr","neutral",28,[.7,.7,.7]]};
 function ilSilver(c){const o=ilMat.silver;if(!o)return;o.f=[c[0],c[1],c[2],1];o.m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],o.a])}
 window.ilSilver=ilSilver;
 document.querySelectorAll("#il-hd a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const c=ILENV[a.dataset.h];ilS.setAttribute("tone-mapping",c[1]);ilS.setAttribute("exposure",c[2]);ilS.setAttribute("environment-image",c[0]);ilSilver(c[3]);document.querySelectorAll("#il-hd a").forEach(x=>x.classList.toggle("on",x===a))}));
@@ -429,7 +470,7 @@ document.getElementById("v-c").addEventListener("click",e=>{const k=body.dataset
 setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>PH.concat(ILPH).forEach(e=>{new Image().src="../assets/photos/"+e[0]+".webp"})),5000);
 route();
 setTimeout(()=>scenes.c.load(),1800);
-setTimeout(()=>{(window.requestIdleCallback||setTimeout)(loadRing)},9000); /* warm up the ring in the background */ /* warm up page C in the background */
+setTimeout(()=>{(window.requestIdleCallback||setTimeout)(()=>{if(!ringStarted)loadRing(1)})},9000); /* warm up the ring in the background */ /* warm up page C in the background */
 </script>
 </body>
 </html>
