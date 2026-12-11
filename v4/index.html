@@ -157,7 +157,7 @@ html.v4s .hd>a{font-size:calc(16*var(--p))}
 #sw2{top:calc(74px + env(safe-area-inset-top,0px))}
 #colscroll{overflow:hidden;display:flex;align-items:center;justify-content:center}
 #col-stage{height:calc(var(--W)*1080/1920);margin:0}
-.pst{clip-path:inset(0 0 0 calc(var(--cut)*var(--p)))}
+.pst{clip-path:inset(0 -100vw 0 calc(var(--cut)*var(--p)))}
 </style>
 </head>
 <body data-v="a">
@@ -319,13 +319,16 @@ function makeStack(root,list,onTop){
   let pos=0,tgt=0,raf=0,last=0,top=-1;
   /* plain horizontal strip: the gap between neighbouring photos is 3% of the original one (1666 pitch minus the a1 width 508 = 1158 -> 34.7px); every photo has the height of the first one (a1, 762px); photo k's right edge sits at 1907+X[k]; one scroll step carries the camera from one photo to the next; clipped at the left edge of "Custom" (--cut) */
   const G=.03*(1666-W[0]),X=[0];for(let k=1;k<n;k++)X[k]=X[k-1]+W[k]+G;
-  function draw(){const p=clamp(pos/LAY,0,n-1),f=Math.min(Math.floor(p),n-2),cam=n>1?X[f]+(X[f+1]-X[f])*(p-f):0;
+  /* R = right edge of the viewport in artboard units (1920 on a 16:9 window, more on a wider one) so the first photo is flush with the right edge: no white bar, and the next photo starts one gap beyond the edge, so it is not seen before scrolling */
+  let R=1920;
+  function draw(){const st=root.getBoundingClientRect();if(st.width>0)R=1920+(innerWidth-st.right)/(st.width/1920);
+    const p=clamp(pos/LAY,0,n-1),f=Math.min(Math.floor(p),n-2),cam=n>1?X[f]+(X[f+1]-X[f])*(p-f):0;
     for(let k=0;k<n;k++){const x=X[k]-cam,w=W[k];
-      imgs[k].style.transform="translateX("+x/19.2+"cqw)";imgs[k].style.opacity=1;imgs[k].style.visibility=(1907+x-w>1920||1907+x<200)?"hidden":"visible"}
+      imgs[k].style.transform="translateX("+(R-1907+x)/19.2+"cqw)";imgs[k].style.opacity=1;imgs[k].style.visibility=(x-w>=-.5||x<-1700)?"hidden":"visible"}
     const tt=clamp(Math.round(p),0,n-1);if(tt!==top){top=tt;onTop&&onTop(list[tt],tt)}}
   function tick(now){const dt=clamp((now-last)/1000||.016,.001,.05);last=now;pos+=(tgt-pos)*(1-Math.exp(-dt*6));if(Math.abs(tgt-pos)<.0005)pos=tgt;draw();raf=pos===tgt?0:requestAnimationFrame(tick)}
   const go=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
-  draw();
+  draw();addEventListener('resize',()=>draw());
   return{scroll(d){tgt=clamp(tgt+d,0,(n-1)*LAY);go()},reset(){pos=tgt=0;top=-1;draw()}};
 }
 addEventListener("wheel",e=>{if(!activeStack||((cur.v==="cr"||cur.v==="il")&&!document.getElementById(cur.v==="il"?"v-il":"v-cr").classList.contains("ph")))return;e.preventDefault();
