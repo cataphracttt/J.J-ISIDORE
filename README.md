@@ -6,13 +6,15 @@ Look book Website
 
 **Live site, v2 (new layout):** https://cataphracttt.github.io/J.J-ISIDORE/v2/
 
+**Live site, v4 (new layout, artboard typography):** https://cataphracttt.github.io/J.J-ISIDORE/v4/
+
 Pages:
 - `#c` main page (also the bare URL): interlocking-rings homepage, with `#c-menu`, `#c-menu-jane`, `#c-menu-isi` zoom views, `#c-collection`, `#c-ring-1` to `#c-ring-5` (add `-photos` for the photo view) and `#c-about`, `#c-interlocked` (Interlocked ring page, add `-photos` for the photo view; reached from the Custom dropdown)
 - `#b` portrait page
 - `#a` first page (cursor-overlap animation): kept in the file but no longer linked
 
 ## v2 (`/v2/`)
-Reached from the third box of the top-left page switcher (the original site gets the same third box). Inside v2 the first two boxes go back to the original main and portrait pages.
+Reached from the third box of the top-left page switcher (the original site gets the same box). Inside v2 the first two boxes go back to the original main and portrait pages.
 Clone of the main site with the new layout: Helvetica Neue LT Pro Light 14px at +10 tracking, header with nav on the left and "John & Jane  Isidore" on the right, and the Collection No. 1 page rebuilt from the artboard. It shares `../assets` with the main site.
 - `#c-collection` regular scroll (everything scrolls as one page); `#c-collection-b` left and right photo columns scroll separately; `#c-collection-c` both columns move together until the first right photo is centred (before the next one peeks), then the column under the cursor scrolls on its own. C has no white header bar and the fixed text inverts over photos. The three-box grey switcher under the page switcher toggles A / B / C.
 - Ring and Interlocked pages follow the new artboard (sizes without a heading, rings list on the left, photos anchored at x 439 under the header).
@@ -23,3 +25,6 @@ Clone of the main site with the new layout: Helvetica Neue LT Pro Light 14px at 
 
 ## Interlocked silver and gold
 Silver and gold use your Blender Metallic BSDF values (silver roughness .391, anisotropy 1, rotation .541; gold roughness .182, anisotropy .882, rotation 0). The tangent field is radial around the vertical axis, which is what Blender uses when nothing is plugged into Tangent (confirmed with a Cycles test). Roughness and anisotropy strength were mapped to glTF values and fitted against Cycles renders; the constants are at the top of the Interlocked block (`ILSIL`, `ILAN`, `ILRS`, `ILGR`, `ILGA`, `ILGOLD`) and `ilParams({...})` in the console retunes them live.
+
+## v4 (`/v4/`)
+Fourth black box of the page switcher (all three sites have four boxes). A copy of v2 with the v4 artboard design: header at x 15 / 241 / 478 and the title at x 1540, text block at y 435, ring list at x 15 from y 753, photos at the right (x 1907 right edge, y 159, scaled .763 so the a1 portrait is 508 wide) and ring/Interlocked photo views that scroll from right to left. A grey two-box toggle under the black switcher flips the whole site between `v4` (Mudac Book grotesk, 16px, +10 tracking, 19px lines) and `v4 copy` (Sabon LT with italic "John", 14.4px body and 16px header, +10 tracking, 17px lines); the choice is remembered. The collection A/B/C grey boxes sit under that toggle. The page switchers sit at y 40 so they do not cover the header. Sizes were fitted to the artboards (text ink positions within 1 px for v4).
