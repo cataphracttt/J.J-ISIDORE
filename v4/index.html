@@ -84,7 +84,7 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
 .ul.on{text-decoration-color:#111}
 .hd{inset:0 auto auto 0;width:100%;height:0}
 .hd>a{position:absolute;top:calc(var(--hdt)*var(--p));transform:translateY(-50%);line-height:1}
-.hd .h1{left:calc(15*var(--p))}.hd .h2{left:calc(241*var(--p))}.hd .h3{left:calc(478*var(--p))}.hd .h4{left:calc(1540*var(--p))}
+.hd .h1{left:calc(15*var(--p))}.hd .h2{left:calc(var(--cut)*var(--p))}.hd .h3{left:calc(var(--ab)*var(--p))}.hd .h4{left:calc(1540*var(--p))}
 .txt{left:calc(15*var(--p));top:calc(var(--txt)*var(--p))}
 .txt b{line-height:calc(var(--lh)*var(--p))}.txt b+b{margin-top:calc(var(--tg)*var(--p))}
 .sz{line-height:calc(18*var(--p))}
@@ -101,7 +101,7 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
 #il-rl,#il-hd{transition:opacity .6s ease}#v-il.ph #il-rl,#v-il.ph #il-hd{opacity:0;pointer-events:none}
 #il-rl a,#il-hd a{cursor:pointer}
 .cdd{position:absolute;left:calc(15*var(--p));top:calc(26*var(--p));padding-top:calc(22*var(--p));z-index:5;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
-.cdd.c2{left:calc(241*var(--p))}
+.cdd.c2{left:calc(var(--cut)*var(--p))}
 .cdd.open{opacity:1;visibility:visible;transition:opacity .35s ease}
 .cdd a{display:block;line-height:calc(26*var(--p));white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.view,.dd a{transition-duration:.01s}}
@@ -140,8 +140,8 @@ body[data-v=c-collection] #sw2 a:nth-child(1),body[data-v=c-collection-b] #sw2 a
 #v-col.vc .hd::before{display:none}
 #v-col.vc .hd,#v-col.vc .txt,#v-col.vc .rl{z-index:1}
 #v-col.vc .colc{z-index:2}
-html.v4g{--ui:"Mudac Book","Helvetica Neue",Helvetica,Arial,sans-serif;--fsz:16;--lh:19;--ls:.01em;--hdt:25;--txt:431;--tg:19;--rld:0}
-html.v4s{--ui:"Sabon LT",Georgia,"Times New Roman",serif;--fsz:14.4;--lh:17;--ls:.01em;--hdt:26;--txt:434;--tg:21;--rld:1.5}
+html.v4g{--ui:"Mudac Book","Helvetica Neue",Helvetica,Arial,sans-serif;--fsz:16;--lh:19;--ls:.01em;--hdt:25;--txt:431;--tg:19;--rld:0;--cut:279;--ab:516}
+html.v4s{--ui:"Sabon LT",Georgia,"Times New Roman",serif;--fsz:14.4;--lh:17;--ls:.01em;--hdt:26;--txt:434;--tg:21;--rld:1.5;--cut:257;--ab:494}
 html.v4s .jn{font-style:italic}
 /* v4 grey toggle: grotesk (v4) / serif (v4 copy), under the black page switcher */
 #sw3{position:fixed;z-index:50;top:calc(27px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));display:flex;gap:4px;opacity:.4}
@@ -157,7 +157,7 @@ html.v4s .hd>a{font-size:calc(16*var(--p))}
 #sw2{top:calc(74px + env(safe-area-inset-top,0px))}
 #colscroll{overflow:hidden;display:flex;align-items:center;justify-content:center}
 #col-stage{height:calc(var(--W)*1080/1920);margin:0}
-.pst{clip-path:inset(0 0 0 calc(241*var(--p)))}
+.pst{clip-path:inset(0 0 0 calc(var(--cut)*var(--p)))}
 </style>
 </head>
 <body data-v="a">
@@ -209,7 +209,7 @@ html.v4s .hd>a{font-size:calc(16*var(--p))}
 <main class="view" id="v-col">
   <div id="colscroll"><div id="col-stage">
     <div class="hd ui"><a class="h1" href="#c-collection">Collections</a><a class="h2" href="#">Custom</a><a class="h3" href="#c-about">About</a><a class="h4" href="#c"><span class="jn">John</span> &amp; Jane&nbsp; Isidore</a></div>
-    <div class="ui txt"><b>Collection No. 1</b><b><span class="vg">set in unimagined worlds following<br>two travellers through their journey<br>collecting 5 sterling silver rings</span><span class="vs">set in unimagined worlds following two<br>travellers through their journey<br>collecting 5 sterling silver rings</span></b></div>
+    <div class="ui txt"><b>Collection No. 1</b><b><span class="vg">set in unimagined worlds following<br>two travellers through their journey<br>collecting 5 sterling silver rings</span><span class="vs">set in unimagined worlds following<br>two travellers through their journey<br>collecting 5 sterling silver rings</span></b></div>
     <div class="rl ui"><a class="ul" data-r="1" href="#c-ring-1" style="top:calc(753*var(--p))">Ring 1</a><a class="ul" data-r="2" href="#c-ring-2" style="top:calc(789*var(--p))">Ring 2</a><a class="ul" data-r="3" href="#c-ring-3" style="top:calc(825*var(--p))">Ring 3</a><a class="ul" data-r="4" href="#c-ring-4" style="top:calc(861*var(--p))">Ring 4</a><a class="ul" data-r="5" href="#c-ring-5" style="top:calc(897*var(--p))">Ring 5</a></div>
           <div class="pst" id="pst-col"></div></div></div>
 </main>
@@ -220,7 +220,7 @@ html.v4s .hd>a{font-size:calc(16*var(--p))}
   <div class="stage" id="cr-stage">
     <div class="hd ui"><a class="h1" href="#c-collection">Collections</a><a class="h2" href="#">Custom</a><a class="h3" href="#c-about">About</a><a class="h4" href="#c"><span class="jn">John</span> &amp; Jane&nbsp; Isidore</a></div>
     <button class="ui ul sz" data-s="3" style="left:calc(65*var(--p));top:calc(173*var(--p))">3</button><button class="ui ul sz" data-s="3.5" style="left:calc(65*var(--p));top:calc(191*var(--p))">3.5</button><button class="ui ul sz" data-s="4" style="left:calc(65*var(--p));top:calc(209*var(--p))">4</button><button class="ui ul sz" data-s="4.5" style="left:calc(65*var(--p));top:calc(227*var(--p))">4.5</button><button class="ui ul sz" data-s="5" style="left:calc(65*var(--p));top:calc(245*var(--p))">5</button><button class="ui ul sz" data-s="5.5" style="left:calc(65*var(--p));top:calc(263*var(--p))">5.5</button><button class="ui ul sz" data-s="6" style="left:calc(65*var(--p));top:calc(281*var(--p))">6</button><button class="ui ul sz" data-s="6.5" style="left:calc(112*var(--p));top:calc(173*var(--p))">6.5</button><button class="ui ul sz" data-s="7" style="left:calc(112*var(--p));top:calc(191*var(--p))">7</button><button class="ui ul sz" data-s="7.5" style="left:calc(112*var(--p));top:calc(209*var(--p))">7.5</button><button class="ui ul sz on" data-s="8" style="left:calc(112*var(--p));top:calc(227*var(--p))">8</button><button class="ui ul sz" data-s="8.5" style="left:calc(112*var(--p));top:calc(245*var(--p))">8.5</button><button class="ui ul sz" data-s="9" style="left:calc(112*var(--p));top:calc(263*var(--p))">9</button><button class="ui ul sz" data-s="9.5" style="left:calc(112*var(--p));top:calc(281*var(--p))">9.5</button><button class="ui ul sz" data-s="10" style="left:calc(161*var(--p));top:calc(173*var(--p))">10</button><button class="ui ul sz" data-s="10.5" style="left:calc(161*var(--p));top:calc(191*var(--p))">10.5</button><button class="ui ul sz" data-s="11" style="left:calc(161*var(--p));top:calc(209*var(--p))">11</button><button class="ui ul sz" data-s="11.5" style="left:calc(161*var(--p));top:calc(227*var(--p))">11.5</button><button class="ui ul sz" data-s="12" style="left:calc(161*var(--p));top:calc(245*var(--p))">12</button><button class="ui ul sz" data-s="12.5" style="left:calc(161*var(--p));top:calc(263*var(--p))">12.5</button><button class="ui ul sz" data-s="13" style="left:calc(161*var(--p));top:calc(281*var(--p))">13</button>
-    <div class="ui txt"><b>Collection No. 1</b><b><span class="vg">set in unimagined worlds following<br>two travellers through their journey<br>collecting 5 sterling silver rings</span><span class="vs">set in unimagined worlds following two<br>travellers through their journey<br>collecting 5 sterling silver rings</span></b></div>
+    <div class="ui txt"><b>Collection No. 1</b><b><span class="vg">set in unimagined worlds following<br>two travellers through their journey<br>collecting 5 sterling silver rings</span><span class="vs">set in unimagined worlds following<br>two travellers through their journey<br>collecting 5 sterling silver rings</span></b></div>
     <div class="ui" id="tg" style="left:0;top:0"><button class="ui ul" id="tg-p" style="left:calc(15*var(--p));top:calc(600*var(--p));transform:translateY(-50%);line-height:1">Photos</button><button class="ui ul on" id="tg-r" style="left:calc(173*var(--p));top:calc(600*var(--p));transform:translateY(-50%);line-height:1">Ring</button></div>
     <div class="rl ui"><a class="ul" data-r="1" href="#c-ring-1" style="top:calc(753*var(--p))">Ring 1</a><a class="ul" data-r="2" href="#c-ring-2" style="top:calc(789*var(--p))">Ring 2</a><a class="ul" data-r="3" href="#c-ring-3" style="top:calc(825*var(--p))">Ring 3</a><a class="ul" data-r="4" href="#c-ring-4" style="top:calc(861*var(--p))">Ring 4</a><a class="ul" data-r="5" href="#c-ring-5" style="top:calc(897*var(--p))">Ring 5</a></div>
     <div class="ui" id="rt"><a class="ul on" data-t="2k" href="#" style="top:calc(969*var(--p))">2048px</a><a class="ul" data-t="4k" href="#" style="top:calc(1005*var(--p))">4K</a></div>
@@ -317,11 +317,11 @@ function makeStack(root,list,onTop){
   const imgs=list.map((e,k)=>{const i=new Image();i.decoding="async";i.draggable=false;i.alt="";i.src="../assets/photos/"+e[0]+".webp";
     const w=e[1]*K,h=e[2]*K;i.style.cssText="width:"+w/19.2+"cqw;height:"+h/19.2+"cqw;left:"+(1907-w)/19.2+"cqw;top:"+159/19.2+"cqw;transform:none";i.style.zIndex=k+1;root.appendChild(i);return i});
   let pos=0,tgt=0,raf=0,last=0,top=-1;
-  /* plain horizontal strip: the gap between neighbouring photos is 20% of the old one (1666 pitch minus the a1 width 508 = 1158 -> 231.6px); photo k's right edge sits at 1907+X[k]; one scroll step carries the camera from one photo to the next; clipped at x 241 ("Custom") */
-  const G=.2*(1666-list[0][1]*K),X=[0];for(let k=1;k<n;k++)X[k]=X[k-1]+list[k][1]*K+G;
+  /* plain horizontal strip: the gap between neighbouring photos is 10% of the original one (1666 pitch minus the a1 width 508 = 1158 -> 115.8px); photo k's right edge sits at 1907+X[k]; one scroll step carries the camera from one photo to the next; clipped at the left edge of "Custom" (--cut) */
+  const G=.1*(1666-list[0][1]*K),X=[0];for(let k=1;k<n;k++)X[k]=X[k-1]+list[k][1]*K+G;
   function draw(){const p=clamp(pos/LAY,0,n-1),f=Math.min(Math.floor(p),n-2),cam=n>1?X[f]+(X[f+1]-X[f])*(p-f):0;
     for(let k=0;k<n;k++){const x=X[k]-cam,w=list[k][1]*K;
-      imgs[k].style.transform="translateX("+x/19.2+"cqw)";imgs[k].style.opacity=1;imgs[k].style.visibility=(1907+x-w>1920||1907+x<241)?"hidden":"visible"}
+      imgs[k].style.transform="translateX("+x/19.2+"cqw)";imgs[k].style.opacity=1;imgs[k].style.visibility=(1907+x-w>1920||1907+x<200)?"hidden":"visible"}
     const tt=clamp(Math.round(p),0,n-1);if(tt!==top){top=tt;onTop&&onTop(list[tt],tt)}}
   function tick(now){const dt=clamp((now-last)/1000||.016,.001,.05);last=now;pos+=(tgt-pos)*(1-Math.exp(-dt*6));if(Math.abs(tgt-pos)<.0005)pos=tgt;draw();raf=pos===tgt?0:requestAnimationFrame(tick)}
   const go=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
