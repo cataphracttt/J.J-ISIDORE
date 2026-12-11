@@ -317,9 +317,11 @@ function makeStack(root,list,onTop){
   const imgs=list.map((e,k)=>{const i=new Image();i.decoding="async";i.draggable=false;i.alt="";i.src="../assets/photos/"+e[0]+".webp";
     const w=e[1]*K,h=e[2]*K;i.style.cssText="width:"+w/19.2+"cqw;height:"+h/19.2+"cqw;left:"+(1907-w)/19.2+"cqw;top:"+159/19.2+"cqw;transform:none";i.style.zIndex=k+1;root.appendChild(i);return i});
   let pos=0,tgt=0,raf=0,last=0,top=-1;
-  /* plain horizontal scroll: photo k sits at the right edge (x 1907); each step moves everything left by one pitch (1907-241), so a photo is cut off exactly at the left edge of "Custom" (x 241) */
-  function draw(){const p=pos/LAY;for(let k=0;k<n;k++){const d=k-p;
-      imgs[k].style.transform="translateX("+d*86.77+"cqw)";imgs[k].style.opacity=1;imgs[k].style.visibility=(d>1.02||d<-1.05)?"hidden":"visible"}
+  /* plain horizontal strip: the gap between neighbouring photos is 20% of the old one (1666 pitch minus the a1 width 508 = 1158 -> 231.6px); photo k's right edge sits at 1907+X[k]; one scroll step carries the camera from one photo to the next; clipped at x 241 ("Custom") */
+  const G=.2*(1666-list[0][1]*K),X=[0];for(let k=1;k<n;k++)X[k]=X[k-1]+list[k][1]*K+G;
+  function draw(){const p=clamp(pos/LAY,0,n-1),f=Math.min(Math.floor(p),n-2),cam=n>1?X[f]+(X[f+1]-X[f])*(p-f):0;
+    for(let k=0;k<n;k++){const x=X[k]-cam,w=list[k][1]*K;
+      imgs[k].style.transform="translateX("+x/19.2+"cqw)";imgs[k].style.opacity=1;imgs[k].style.visibility=(1907+x-w>1920||1907+x<241)?"hidden":"visible"}
     const tt=clamp(Math.round(p),0,n-1);if(tt!==top){top=tt;onTop&&onTop(list[tt],tt)}}
   function tick(now){const dt=clamp((now-last)/1000||.016,.001,.05);last=now;pos+=(tgt-pos)*(1-Math.exp(-dt*6));if(Math.abs(tgt-pos)<.0005)pos=tgt;draw();raf=pos===tgt?0:requestAnimationFrame(tick)}
   const go=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
