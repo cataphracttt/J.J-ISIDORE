@@ -155,12 +155,13 @@ html.v4s .hd>a{font-size:calc(16*var(--p))}
 #sw{top:calc(40px + env(safe-area-inset-top,0px))}
 #sw3{top:calc(57px + env(safe-area-inset-top,0px))}
 #sw2{top:calc(74px + env(safe-area-inset-top,0px))}
+#colscroll{overflow:hidden;display:flex;align-items:center;justify-content:center}
+#col-stage{height:calc(var(--W)*1080/1920);margin:0}
 </style>
 </head>
 <body data-v="a">
 <nav id="sw" aria-label="Pages"><a href="../#c" aria-label="Main page"></a><a href="../#b" aria-label="Portrait page"></a><a href="../v2/" aria-label="Main page, new layout"></a><a href="#c" aria-label="Main page, v4 typography"></a></nav>
 <nav id="sw3" aria-label="v4 typography"><a data-t="g" aria-label="v4, grotesk"></a><a data-t="s" aria-label="v4 copy, serif"></a></nav>
-<nav id="sw2" aria-label="Collection layout"><a href="#c-collection" aria-label="Regular scroll"></a><a href="#c-collection-b" aria-label="Split column scroll"></a><a href="#c-collection-c" aria-label="Linked, then independent scroll"></a></nav>
 
 <main class="view on" id="v-a">
   <div class="stage" id="stage">
@@ -209,9 +210,7 @@ html.v4s .hd>a{font-size:calc(16*var(--p))}
     <div class="hd ui"><a class="h1" href="#c-collection">Collections</a><a class="h2" href="#">Custom</a><a class="h3" href="#c-about">About</a><a class="h4" href="#c"><span class="jn">John</span> &amp; Jane&nbsp; Isidore</a></div>
     <div class="ui txt"><b>Collection No. 1</b><b><span class="vg">set in unimagined worlds following<br>two travellers through their journey<br>collecting 5 sterling silver rings</span><span class="vs">set in unimagined worlds following two<br>travellers through their journey<br>collecting 5 sterling silver rings</span></b></div>
     <div class="rl ui"><a class="ul" data-r="1" href="#c-ring-1" style="top:calc(753*var(--p))">Ring 1</a><a class="ul" data-r="2" href="#c-ring-2" style="top:calc(789*var(--p))">Ring 2</a><a class="ul" data-r="3" href="#c-ring-3" style="top:calc(825*var(--p))">Ring 3</a><a class="ul" data-r="4" href="#c-ring-4" style="top:calc(861*var(--p))">Ring 4</a><a class="ul" data-r="5" href="#c-ring-5" style="top:calc(897*var(--p))">Ring 5</a></div>
-    <div class="colc colL"><div class="colin"><img data-s="p0017" src="../assets/photos/p0017.webp" alt="" draggable="false" decoding="async" style="left:calc(439*var(--p));top:calc(105*var(--p));width:calc(674*var(--p));height:calc(1009*var(--p))"><img data-s="p0008" src="../assets/photos/p0008.webp" alt="" draggable="false" decoding="async" style="left:calc(402*var(--p));top:calc(1420*var(--p));width:calc(712*var(--p));height:calc(475*var(--p))"><img data-s="p0002" src="../assets/photos/p0002.webp" alt="" draggable="false" decoding="async" loading="lazy" style="left:calc(442*var(--p));top:calc(2540*var(--p));width:calc(608*var(--p));height:calc(910*var(--p))"><img data-s="p0003" src="../assets/photos/p0003.webp" alt="" draggable="false" decoding="async" loading="lazy" style="left:calc(539*var(--p));top:calc(3656*var(--p));width:calc(413*var(--p));height:calc(493*var(--p))"><img data-s="p0016" src="../assets/photos/p0016.webp" alt="" draggable="false" decoding="async" loading="lazy" style="left:calc(445*var(--p));top:calc(4959*var(--p));width:calc(637*var(--p));height:calc(849*var(--p))"></div></div>
-    <div class="colc colR"><div class="colin"><img data-s="a1" src="../assets/photos/a1.webp" alt="" draggable="false" decoding="async" style="left:calc(1170*var(--p));top:calc(1141*var(--p));width:calc(666*var(--p));height:calc(999*var(--p))"><img data-s="a10131" src="../assets/photos/a10131.webp" alt="" draggable="false" decoding="async" loading="lazy" style="left:calc(1169*var(--p));top:calc(2166*var(--p));width:calc(668*var(--p));height:calc(502*var(--p))"><img data-s="lips" src="../assets/photos/lips.webp" alt="" draggable="false" decoding="async" loading="lazy" style="left:calc(1170*var(--p));top:calc(3447*var(--p));width:calc(668*var(--p));height:calc(890*var(--p))"><img data-s="p10017" src="../assets/photos/p10017.webp" alt="" draggable="false" decoding="async" loading="lazy" style="left:calc(1129*var(--p));top:calc(4766*var(--p));width:calc(696*var(--p));height:calc(1042*var(--p))"></div></div>
-  </div></div>
+          <div class="pst" id="pst-col"></div></div></div>
 </main>
 
 <main class="view" id="v-cr">
@@ -332,31 +331,9 @@ addEventListener("keydown",e=>{if(!activeStack)return;if(["ArrowDown","PageDown"
 let ty=null;addEventListener("touchstart",e=>{ty=e.touches[0].clientY},{passive:true});
 addEventListener("touchmove",e=>{if(!activeStack||ty==null)return;const y=e.touches[0].clientY;activeStack.scroll((ty-y)/420);ty=y},{passive:true});
 const ringsEl=document.querySelectorAll("#v-col .rl a");
-const vcol=document.getElementById("v-col"),colsc=document.getElementById("colscroll"),colL=vcol.querySelector(".colL"),colR=vcol.querySelector(".colR");
-let hlSc=null;
-/* underline the rings of the photo nearest the middle of whichever column was scrolled last */
-function hlRings(sc){hlSc=sc;const p=document.getElementById("col-stage").clientWidth/1920,mid=(sc.scrollTop+sc.clientHeight/2)/p;let best=null,bd=1e9;
-  PH.forEach(e=>{const y=PHY[e[0]],inB=vcol.classList.contains("vb"),side=e[4]<1100?colL:colR;if(inB&&sc!==colsc&&side!==sc)return;
-    const d=mid<y[0]?y[0]-mid:mid>y[1]?mid-y[1]:0;if(d<bd){bd=d;best=e}});
-  best&&ringsEl.forEach(a=>a.classList.toggle("on",best[3].includes(+a.dataset.r)))}
-[colsc,colL,colR].forEach(sc=>sc.addEventListener("scroll",()=>hlRings(sc),{passive:true}));
-function enterCol(p){vcol.classList.toggle("vb",!!p.b);vcol.classList.toggle("vc",!!p.c);activeStack=null;colsc.scrollTop=colL.scrollTop=colR.scrollTop=0;cJoin=true;cT.l=cT.r=cP.l=cP.r=0;hlRings(p.b?colL:colsc)}
-/* ===== collection C: columns move together until the first right photo is centred (before the next one peeks), then independently under the cursor ===== */
-let cJoin=true,cRaf=0;const cT={l:0,r:0},cP={l:0,r:0};
-const cMax=sc=>Math.max(0,sc.scrollHeight-sc.clientHeight);
-function cLock(){const st=document.getElementById("col-stage"),p=st.clientWidth/1920,H=st.clientHeight;return Math.max(0,Math.min((1141+999/2)*p-H/2,2166*p-H))}
-function cStep(){cRaf=0;let go=false;for(const k of["l","r"]){const d=cT[k]-cP[k];if(Math.abs(d)>.4){cP[k]+=d*.2;go=true}else cP[k]=cT[k]}
-  colL.scrollTop=cP.l;colR.scrollTop=cP.r;if(go)cRaf=requestAnimationFrame(cStep)}
-function cMove(dy,x){const S=cLock(),st=document.getElementById("col-stage").getBoundingClientRect(),right=x>st.left+1140*st.width/1920;
-  if(cJoin){const g=cT.l+dy;if(g<=S){cT.l=cT.r=Math.max(0,g);dy=0}else{cT.l=cT.r=S;dy=g-S;cJoin=false}}
-  if(!cJoin&&dy){const k=right?"r":"l",o=right?"l":"r",sc=right?colR:colL,want=cT[k]+dy;cT[k]=Math.max(S,Math.min(cMax(sc),want));
-    if(dy<0&&want<S&&cT[o]<=S){cJoin=true;cT.l=cT.r=Math.max(0,want)}}
-  if(!cRaf)cRaf=requestAnimationFrame(cStep)}
-vcol.addEventListener("wheel",e=>{if(!vcol.classList.contains("vc")||e.ctrlKey)return;e.preventDefault();
-  cMove(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1),e.clientX)},{passive:false});
-let cTy=null;vcol.addEventListener("touchstart",e=>{cTy=e.touches[0].clientY},{passive:true});
-vcol.addEventListener("touchmove",e=>{if(!vcol.classList.contains("vc")||cTy==null)return;const y=e.touches[0].clientY;cMove(cTy-y,e.touches[0].clientX);cTy=y;e.preventDefault()},{passive:false});
-addEventListener("keydown",e=>{if(!vcol.classList.contains("vc")||!vcol.classList.contains("on"))return;const d={ArrowDown:90,ArrowUp:-90,PageDown:innerHeight*.85,PageUp:-innerHeight*.85," ":innerHeight*.85}[e.key];if(d==null)return;e.preventDefault();cMove(d,lastX==null?innerWidth*.7:lastX)});
+let colStack=null;
+function enterCol(){if(!colStack)colStack=makeStack(document.getElementById("pst-col"),PH,e=>ringsEl.forEach(a=>a.classList.toggle("on",e[3].includes(+a.dataset.r))));
+  activeStack=colStack;colStack.reset()}
 /* ===== ring page ===== */
 const rv=document.getElementById("rv"),vcr=document.getElementById("v-cr");let ringStarted=false;
 const ID0=18.1,FOV=10,RAD=968; /* native inner diameter (mm = model units), camera field of view and radius */
