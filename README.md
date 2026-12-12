@@ -21,7 +21,7 @@ Clone of the main site with the new layout: Helvetica Neue LT Pro Light 14px at 
 
 ## Rings (both mains)
 - Ring 1 `ring.glb`, ring 2 `brain.glb`, ring 3 `bone.glb`, ring 4 `orchid-big.glb`, ring 5 `orchid-small.glb`. The four new models are your files with the vertices shifted so the finger hole sits on the rotation pivot, plus one invisible degenerate triangle that keeps the bounding box centred (model-viewer pivots on it). Model units are treated as mm, same as ring 1.
-- Ring 4 has a temporary `2048px` / `4K` normal-map switch (`orchid-big-4k.webp` is a lossless WebP of your 4000px PNG, pixel-identical).
+- The ring previews are lit by `assets/studio-neutral.hdr`: a copy of the studio HDRI with its pink/warm colour cast removed (red and blue were 3–7% above green), so the silver reads neutral. The temporary 2048px/4K normal-map switch on ring 4 has been removed (the 2048px map is used).
 
 ## Interlocked silver and gold
 Silver and gold use your Blender Metallic BSDF values (silver roughness .391, anisotropy 1, rotation .541; gold roughness .182, anisotropy .882, rotation 0). The tangent field is radial around the vertical axis, which is what Blender uses when nothing is plugged into Tangent (confirmed with a Cycles test). Roughness and anisotropy strength were mapped to glTF values and fitted against Cycles renders; the constants are at the top of the Interlocked block (`ILSIL`, `ILAN`, `ILRS`, `ILGR`, `ILGA`, `ILGOLD`) and `ilParams({...})` in the console retunes them live.

@@ -97,9 +97,8 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
 #rvwrap{position:absolute;inset:0;pointer-events:none}
 #rv,.ilm{position:fixed;left:50%;top:50%;width:640px;height:640px;transform:translate(-50%,-50%);margin:0;cursor:grab;touch-action:none}
 #v-cr.ph #rv,#v-il.ph .ilm{opacity:0!important;pointer-events:none}
-#rt{position:absolute;inset:0;z-index:3;transition:opacity .6s ease;opacity:0;pointer-events:none}#rt a{display:block;position:absolute;margin-top:calc(var(--rld)*var(--p));left:calc(15*var(--p));transform:translateY(-50%);line-height:1;cursor:pointer;pointer-events:none}#v-cr.t4:not(.ph) #rt{opacity:1}#v-cr.t4:not(.ph) #rt a{pointer-events:auto}
-#il-rl,#il-hd{transition:opacity .6s ease}#v-il.ph #il-rl,#v-il.ph #il-hd{opacity:0;pointer-events:none}
-#il-rl a,#il-hd a{cursor:pointer}
+#il-rl{transition:opacity .6s ease}#v-il.ph #il-rl{opacity:0;pointer-events:none}
+#il-rl a{cursor:pointer}
 .cdd{position:absolute;left:calc(15*var(--p));top:calc(26*var(--p));padding-top:calc(22*var(--p));z-index:5;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
 .cdd.c2{left:calc(var(--cut)*var(--p))}
 .cdd.open{opacity:1;visibility:visible;transition:opacity .35s ease}
@@ -223,7 +222,6 @@ html.v4s .hd>a{font-size:calc(16*var(--p))}
     <div class="ui txt"><b>Collection No. 1</b><b><span class="vg">set in unimagined worlds following<br>two travellers through their journey<br>collecting 5 sterling silver rings</span><span class="vs">set in unimagined worlds following<br>two travellers through their journey<br>collecting 5 sterling silver rings</span></b></div>
     <div class="ui" id="tg" style="left:0;top:0"><button class="ui ul" id="tg-p" style="left:calc(15*var(--p));top:calc(600*var(--p));transform:translateY(-50%);line-height:1">Photos</button><button class="ui ul on" id="tg-r" style="left:calc(173*var(--p));top:calc(600*var(--p));transform:translateY(-50%);line-height:1">Ring</button></div>
     <div class="rl ui"><a class="ul" data-r="1" href="#c-ring-1" style="top:calc(753*var(--p))">Ring 1</a><a class="ul" data-r="2" href="#c-ring-2" style="top:calc(789*var(--p))">Ring 2</a><a class="ul" data-r="3" href="#c-ring-3" style="top:calc(825*var(--p))">Ring 3</a><a class="ul" data-r="4" href="#c-ring-4" style="top:calc(861*var(--p))">Ring 4</a><a class="ul" data-r="5" href="#c-ring-5" style="top:calc(897*var(--p))">Ring 5</a></div>
-    <div class="ui" id="rt"><a class="ul on" data-t="2k" href="#" style="top:calc(969*var(--p))">2048px</a><a class="ul" data-t="4k" href="#" style="top:calc(1005*var(--p))">4K</a></div>
     <div class="pst" id="pst-cr"></div>
   </div>
 </main>
@@ -237,7 +235,6 @@ html.v4s .hd>a{font-size:calc(16*var(--p))}
     <div class="ui txt"><b>Interlocked</b><b>Otherwize separate 925<br>silver and 10k gold rings<br>interlock to become one.<br>A set of two made for a<br>very special friend.</b></div>
     <div class="ui" id="ilg" style="left:0;top:0"><button class="ui ul" id="il-p" style="left:calc(15*var(--p));top:calc(600*var(--p));transform:translateY(-50%);line-height:1">Photos</button><button class="ui ul on" id="il-r" style="left:calc(173*var(--p));top:calc(600*var(--p));transform:translateY(-50%);line-height:1">Ring</button></div>
     <div class="rl ui" id="il-rl"><a class="ul on" data-p="all" href="#c-interlocked" style="top:calc(753*var(--p))">Interlocked</a><a class="ul" data-p="gold" href="#c-interlocked" style="top:calc(789*var(--p))">Gold</a><a class="ul" data-p="silver" href="#c-interlocked" style="top:calc(825*var(--p))">Silver</a></div>
-    <div class="rl ui" id="il-hd"><a class="ul on" data-h="fog" href="#c-interlocked" style="top:calc(897*var(--p))">Fog</a><a class="ul" data-h="studio" href="#c-interlocked" style="top:calc(933*var(--p))">Studio</a></div>
     <div class="pst" id="pst-il"></div>
   </div>
 </main>
@@ -355,18 +352,11 @@ function applyScale(anim){tgtScale=targetScale();if(!anim||!curScale){setScale(t
   cancelAnimationFrame(sraf);let t0=performance.now(),k0=curScale;const step=now=>{const t=clamp((now-t0)/900),e=1-Math.pow(1-t,3);setScale(k0+(tgtScale-k0)*e);if(t<1)sraf=requestAnimationFrame(step)};sraf=requestAnimationFrame(step)}
 function setOrient(){pitch=clamp(pitch,-82,82);rv.setAttribute("orientation",pitch+"deg 0deg "+yaw+"deg")}
 const RINGSRC={1:"../assets/ring.glb",2:"../assets/brain.glb",3:"../assets/bone.glb",4:"../assets/orchid-big.glb",5:"../assets/orchid-small.glb"};
-let ringSrcN=0,ringTex="2k",tex2k=null,tex4k=null;
+let ringSrcN=0;
 function loadRing(n){n=n||1;
-  if(!ringStarted){ringStarted=true;const s=document.createElement("script");s.type="module";s.src="../assets/model-viewer.min.js";document.head.appendChild(s);rv.setAttribute("environment-image","../assets/studio.hdr")}
-  if(ringSrcN!==n){ringSrcN=n;rv.classList.remove("on");tex2k=null;rv.setAttribute("src",RINGSRC[n]);setScale(targetScale())}}
-/* ring 4 only: temporary switch between the embedded 2048px normal map and the 4K one */
-const ringMat=()=>rv.model&&rv.model.materials.find(x=>/^Norm/.test(x.name)&&x.normalTexture);
-async function ringTexApply(){const m=ringMat();if(!m||ringSrcN!==4)return;
-  try{if(ringTex==="4k"){if(!tex4k)tex4k=await rv.createTexture("../assets/orchid-big-4k.webp","image/webp");if(ringTex==="4k"&&ringSrcN===4)m.normalTexture.setTexture(tex4k)}
-    else if(tex2k)m.normalTexture.setTexture(tex2k)}catch(e){console.error(e)}}
-function ringTexInit(){const m=ringMat();tex2k=m?m.normalTexture.texture:null;if(ringSrcN===4&&ringTex==="4k")ringTexApply()}
-rv.addEventListener("load",()=>{applyScale(false);setOrient();ringTexInit();rv.classList.add("on")});
-document.querySelectorAll("#rt a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();ringTex=a.dataset.t;document.querySelectorAll("#rt a").forEach(x=>x.classList.toggle("on",x===a));ringTexApply()}));
+  if(!ringStarted){ringStarted=true;const s=document.createElement("script");s.type="module";s.src="../assets/model-viewer.min.js";document.head.appendChild(s);rv.setAttribute("environment-image","../assets/studio-neutral.hdr")}
+  if(ringSrcN!==n){ringSrcN=n;rv.classList.remove("on");rv.setAttribute("src",RINGSRC[n]);setScale(targetScale())}}
+rv.addEventListener("load",()=>{applyScale(false);setOrient();rv.classList.add("on")});
 function inertia(){rraf=0;if(drag)return;yaw+=vy;pitch+=vp;vy*=.93;vp*=.93;setOrient();if(Math.abs(vy)+Math.abs(vp)>.01)rraf=requestAnimationFrame(inertia)}
 vcr.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,#tg,.cdd")||vcr.classList.contains("ph"))return;drag=true;lx=e.clientX;ly=e.clientY;vy=vp=0;vcr.setPointerCapture(e.pointerId);vcr.style.cursor="grabbing"});
 vcr.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
@@ -375,7 +365,7 @@ const end=()=>{if(!drag)return;drag=false;vcr.style.cursor="";if(!rraf)rraf=requ
 vcr.addEventListener("pointerup",end);vcr.addEventListener("pointercancel",end);
 let ringStack=null,ringN=0;
 const rlCr=document.querySelectorAll("#v-cr .rl a"),szs=document.querySelectorAll("#v-cr .sz");
-function enterRing(p){loadRing(p.n);vcr.classList.toggle("t4",p.n===4);
+function enterRing(p){loadRing(p.n);
   rlCr.forEach(a=>a.classList.toggle("on",+a.dataset.r===p.n));
   vcr.classList.toggle("ph",p.ph);
   document.getElementById("tg-r").classList.toggle("on",!p.ph);document.getElementById("tg-p").classList.toggle("on",p.ph);
@@ -431,10 +421,9 @@ function ilShow(part){cancelAnimationFrame(ilFade);const t0=performance.now(),wa
   const st=now=>{const u=clamp((now-t0)/320),e=u*u*(3-2*u);for(const k in ilMat){const o=ilMat[k],a=from[k]+(want[k]-from[k])*e;o.a=a;o.m.pbrMetallicRoughness.setBaseColorFactor([o.f[0],o.f[1],o.f[2],a])}
     if(u<1)ilFade=requestAnimationFrame(st);else for(const k in ilMat)if(want[k]>=1)ilMat[k].m.setAlphaMode("OPAQUE")};
   ilFade=requestAnimationFrame(st)}
-const ILENV={fog:["../assets/interlocked.hdr","agx",.38,[.55,.59,.66]],studio:["../assets/studio.hdr","neutral",28,[.7,.7,.7]]};
+const ILENV={fog:["../assets/interlocked.hdr","agx",.38,[.55,.59,.66]]};
 function ilSilver(c){const o=ilMat.silver;if(!o)return;o.f=[c[0],c[1],c[2],1];o.m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],o.a])}
 window.ilSilver=ilSilver;
-document.querySelectorAll("#il-hd a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const c=ILENV[a.dataset.h];ilS.setAttribute("tone-mapping",c[1]);ilS.setAttribute("exposure",c[2]);ilS.setAttribute("environment-image",c[0]);ilSilver(c[3]);document.querySelectorAll("#il-hd a").forEach(x=>x.classList.toggle("on",x===a))}));
 document.querySelectorAll("#il-rl a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();vil.dataset.part=a.dataset.p;document.querySelectorAll("#il-rl a").forEach(x=>x.classList.toggle("on",x===a));ilShow(a.dataset.p)}));
 /* header dropdowns: open on hover, toggle on click */
 const MENUS={h1:["c1",[["Collection No. 1","#c-collection"]]],h2:["c2",[["Interlocked","#c-interlocked"]]]};
