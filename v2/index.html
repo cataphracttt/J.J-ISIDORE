@@ -106,11 +106,6 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
 #sw a:nth-child(3){background:#000}
 /* ===== v2: collection page (A regular scroll / B split columns) ===== */
 :root{--W:min(100vw,177.78vh)}
-#sw2{position:fixed;z-index:50;top:calc(27px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));display:flex;gap:4px;opacity:0;pointer-events:none;transition:opacity .5s ease}
-body[data-v^=c-collection] #sw2{opacity:.4;pointer-events:auto}
-#sw2 a{width:11px;height:11px;border:1px solid var(--line);background:transparent;transition:background .5s ease,border-color .5s ease}
-#sw2 a:hover{border-color:currentColor}
-body[data-v=c-collection] #sw2 a:nth-child(1),body[data-v=c-collection-b] #sw2 a:nth-child(2),body[data-v=c-collection-c] #sw2 a:nth-child(3){background:#000}
 #colscroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;touch-action:pan-y;overscroll-behavior:contain}
 #colscroll::-webkit-scrollbar{display:none}
 #col-stage{position:relative;width:var(--W);height:calc(5839*var(--W)/1920);margin:0 auto;container-type:inline-size}
@@ -141,7 +136,6 @@ body[data-v=c-collection] #sw2 a:nth-child(1),body[data-v=c-collection-b] #sw2 a
 </head>
 <body data-v="a">
 <nav id="sw" aria-label="Pages"><a href="../#c" aria-label="Main page"></a><a href="../#b" aria-label="Portrait page"></a><a href="#c" aria-label="Main page, new layout"></a><a href="../v4/" aria-label="Main page, v4 typography"></a></nav>
-<nav id="sw2" aria-label="Collection layout"><a href="#c-collection" aria-label="Regular scroll"></a><a href="#c-collection-b" aria-label="Split column scroll"></a><a href="#c-collection-c" aria-label="Linked, then independent scroll"></a></nav>
 
 <main class="view on" id="v-a">
   <div class="stage" id="stage">
@@ -231,7 +225,7 @@ function parse(h){
   if(h==="c-menu"||h==="c-menu-jane"||h==="c-menu-isi")return{v:"c",k:h};
   if(h==="c-about")return{v:"about",k:h};
   if(h==="c-interlocked"||h==="c-interlocked-photos")return{v:"il",k:h,ph:h.endsWith("photos")};
-  if(h==="c-collection"||h==="c-collection-b"||h==="c-collection-c")return{v:"col",k:h,b:!h.endsWith("n"),c:h.endsWith("-c")};
+  if(h==="c-collection"||h==="c-collection-b"||h==="c-collection-c")return{v:"col",k:h,b:true,c:true};
   const m=/^c-ring(?:-([1-5]))?(-photos)?$/.exec(h);if(m)return{v:"cr",k:h,n:+(m[1]||1),ph:!!m[2]};
   if(h==="a"||h==="b"||h==="c"||h==="blank")return{v:h,k:h};return{v:"c",k:"c"}}
 let cur={v:"a"},readyT=0,uT=0,zT=0,prevK="a",lastX=null,lastY=null;
@@ -317,16 +311,18 @@ function hlRings(sc){hlSc=sc;const p=document.getElementById("col-stage").client
   best&&ringsEl.forEach(a=>a.classList.toggle("on",best[3].includes(+a.dataset.r)))}
 [colsc,colL,colR].forEach(sc=>sc.addEventListener("scroll",()=>hlRings(sc),{passive:true}));
 function enterCol(p){vcol.classList.toggle("vb",!!p.b);vcol.classList.toggle("vc",!!p.c);activeStack=null;colsc.scrollTop=colL.scrollTop=colR.scrollTop=0;cJoin=true;cT.l=cT.r=cP.l=cP.r=0;hlRings(p.b?colL:colsc)}
-/* ===== collection C: columns move together until the first right photo is centred (before the next one peeks), then independently under the cursor ===== */
+/* ===== collection: the two columns move together (to the first right photo) only while the right column is at the very top; otherwise the column under the cursor scrolls alone, and the left column can scroll all the way up ===== */
 let cJoin=true,cRaf=0;const cT={l:0,r:0},cP={l:0,r:0};
 const cMax=sc=>Math.max(0,sc.scrollHeight-sc.clientHeight);
 function cLock(){const st=document.getElementById("col-stage"),p=st.clientWidth/1920,H=st.clientHeight;return Math.max(0,Math.min((1141+999/2)*p-H/2,2166*p-H))}
 function cStep(){cRaf=0;let go=false;for(const k of["l","r"]){const d=cT[k]-cP[k];if(Math.abs(d)>.4){cP[k]+=d*.2;go=true}else cP[k]=cT[k]}
   colL.scrollTop=cP.l;colR.scrollTop=cP.r;if(go)cRaf=requestAnimationFrame(cStep)}
 function cMove(dy,x){const S=cLock(),st=document.getElementById("col-stage").getBoundingClientRect(),right=x>st.left+1140*st.width/1920;
-  if(cJoin){const g=cT.l+dy;if(g<=S){cT.l=cT.r=Math.max(0,g);dy=0}else{cT.l=cT.r=S;dy=g-S;cJoin=false}}
-  if(!cJoin&&dy){const k=right?"r":"l",o=right?"l":"r",sc=right?colR:colL,want=cT[k]+dy;cT[k]=Math.max(S,Math.min(cMax(sc),want));
-    if(dy<0&&want<S&&cT[o]<=S){cJoin=true;cT.l=cT.r=Math.max(0,want)}}
+  if(cJoin){ /* both columns together, from the very top of the right column until its first photo is centred */
+    const r1=Math.max(0,Math.min(S,cT.r+dy)),a=r1-cT.r,rest=dy-a;cT.r=r1;cT.l=Math.max(0,Math.min(cMax(colL),cT.l+a));
+    if(rest>0){cJoin=false;dy=rest}else{if(rest<0)cT.l=Math.max(0,cT.l+rest);dy=0}}
+  if(!cJoin&&dy){const k=right?"r":"l",sc=right?colR:colL;cT[k]=Math.max(0,Math.min(cMax(sc),cT[k]+dy));
+    if(right&&cT.r<=0)cJoin=true}
   if(!cRaf)cRaf=requestAnimationFrame(cStep)}
 vcol.addEventListener("wheel",e=>{if(!vcol.classList.contains("vc")||e.ctrlKey)return;e.preventDefault();
   cMove(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1),e.clientX)},{passive:false});

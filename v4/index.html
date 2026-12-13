@@ -108,11 +108,6 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
 #sw a:nth-child(4){background:#000}
 /* ===== v2: collection page (A regular scroll / B split columns) ===== */
 :root{--W:min(100vw,177.78vh)}
-#sw2{position:fixed;z-index:50;top:calc(27px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));display:flex;gap:4px;opacity:0;pointer-events:none;transition:opacity .5s ease}
-body[data-v^=c-collection] #sw2{opacity:.4;pointer-events:auto}
-#sw2 a{width:11px;height:11px;border:1px solid var(--line);background:transparent;transition:background .5s ease,border-color .5s ease}
-#sw2 a:hover{border-color:currentColor}
-body[data-v=c-collection] #sw2 a:nth-child(1),body[data-v=c-collection-b] #sw2 a:nth-child(2),body[data-v=c-collection-c] #sw2 a:nth-child(3){background:#000}
 #colscroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;touch-action:pan-y;overscroll-behavior:contain}
 #colscroll::-webkit-scrollbar{display:none}
 #col-stage{position:relative;width:var(--W);height:calc(5839*var(--W)/1920);margin:0 auto;container-type:inline-size}
@@ -147,13 +142,11 @@ html.v4s .jn{font-style:italic}
 #sw3 a{width:11px;height:11px;border:1px solid var(--line);background:transparent;cursor:pointer;transition:background .5s ease,border-color .5s ease}
 #sw3 a:hover{border-color:currentColor}
 html.v4g #sw3 a:nth-child(1),html.v4s #sw3 a:nth-child(2){background:#000}
-#sw2{top:calc(44px + env(safe-area-inset-top,0px))}
 html.v4g .vs,html.v4s .vg{display:none}
 html.v4s .hd>a{font-size:calc(16*var(--p))}
 /* artboard header starts at x 15, y 16, so the switchers sit just below it */
 #sw{top:calc(40px + env(safe-area-inset-top,0px))}
 #sw3{top:calc(57px + env(safe-area-inset-top,0px))}
-#sw2{top:calc(74px + env(safe-area-inset-top,0px))}
 #colscroll{overflow:hidden;display:flex;align-items:center;justify-content:center}
 #col-stage{height:calc(var(--W)*1080/1920);margin:0}
 .pst{clip-path:inset(0 -100vw 0 calc(var(--cut)*var(--p)))}
@@ -252,7 +245,7 @@ function parse(h){
   if(h==="c-menu"||h==="c-menu-jane"||h==="c-menu-isi")return{v:"c",k:h};
   if(h==="c-about")return{v:"about",k:h};
   if(h==="c-interlocked"||h==="c-interlocked-photos")return{v:"il",k:h,ph:h.endsWith("photos")};
-  if(h==="c-collection"||h==="c-collection-b"||h==="c-collection-c")return{v:"col",k:h,b:!h.endsWith("n"),c:h.endsWith("-c")};
+  if(h==="c-collection"||h==="c-collection-b"||h==="c-collection-c")return{v:"col",k:h,b:true,c:true};
   const m=/^c-ring(?:-([1-5]))?(-photos)?$/.exec(h);if(m)return{v:"cr",k:h,n:+(m[1]||1),ph:!!m[2]};
   if(h==="a"||h==="b"||h==="c"||h==="blank")return{v:h,k:h};return{v:"c",k:"c"}}
 let cur={v:"a"},readyT=0,uT=0,zT=0,prevK="a",lastX=null,lastY=null;
