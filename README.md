@@ -8,6 +8,20 @@ Look book Website
 
 **Live site, v4 (new layout, artboard typography):** https://cataphracttt.github.io/J.J-ISIDORE/v4/
 
+**Direct links to the three home pages** (each site has its own set):
+- John: https://cataphracttt.github.io/J.J-ISIDORE/john.html, v2 https://cataphracttt.github.io/J.J-ISIDORE/v2/john.html, v4 https://cataphracttt.github.io/J.J-ISIDORE/v4/john.html
+- Jane: https://cataphracttt.github.io/J.J-ISIDORE/jane.html, v2 https://cataphracttt.github.io/J.J-ISIDORE/v2/jane.html, v4 https://cataphracttt.github.io/J.J-ISIDORE/v4/jane.html
+- John & Jane: https://cataphracttt.github.io/J.J-ISIDORE/johnandjane.html, v2 https://cataphracttt.github.io/J.J-ISIDORE/v2/johnandjane.html, v4 https://cataphracttt.github.io/J.J-ISIDORE/v4/johnandjane.html
+
+## File layout
+Each site (the root, `v2/` and `v4/`) is now split into separate files instead of one big `index.html`:
+- `index.html`: the interlocking-rings intro. Clicking John, Jane or Isidore opens the matching page below.
+- `john.html`, `jane.html`, `johnandjane.html`: the John, Jane and John & Jane menu pages (the old `#c-menu`, `#c-menu-jane`, `#c-menu-isi` views, one menu each). The old hash links still work: opening `index.html#c-menu-jane` forwards to `jane.html`.
+- `style.css`: all styles (fonts and the portrait-page background are embedded in it).
+- `app.js`: all page logic (routing, scenes, collection scroll, rings, Interlocked, v4 toggle).
+- `frames.js`: the 3 MB of embedded intro animation frames, kept apart so it can be cached.
+The shared pages (collection, rings, Interlocked, About, portrait) are written once in `style.css` / `app.js`; their markup is present in every html file so the menus and top bar work from any of them. `v4/` is no longer generated from `v2/`; edit its files directly.
+
 Pages:
 - `#c` main page (also the bare URL): interlocking-rings homepage, with `#c-menu`, `#c-menu-jane`, `#c-menu-isi` zoom views, `#c-collection`, `#c-ring-1` to `#c-ring-5` (add `-photos` for the photo view) and `#c-about`, `#c-interlocked` (Interlocked ring page, add `-photos` for the photo view; reached from the Custom dropdown)
 - `#b` portrait page

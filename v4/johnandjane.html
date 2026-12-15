@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html class="v4g" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>John &amp; Jane — John &amp; Jane Isidore</title>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body data-v="a" data-start="c-menu-isi">
+<nav id="sw" aria-label="Pages"><a href="../#c" aria-label="Main page"></a><a href="../#b" aria-label="Portrait page"></a><a href="../v2/" aria-label="Main page, new layout"></a><a href="#c" aria-label="Main page, v4 typography"></a></nav>
+<nav id="sw3" aria-label="v4 typography"><a data-t="g" aria-label="v4, grotesk"></a><a data-t="s" aria-label="v4 copy, serif"></a></nav>
+
+<main class="view on" id="v-a">
+  <div class="stage" id="stage">
+    <canvas id="cv" width="1920" height="1080"></canvas>
+    <a class="nm" id="john" href="#blank">John</a>
+    <a class="nm" id="jane" href="#blank">Jane</a>
+    <a class="nm" id="isi" href="#blank">Isidore</a>
+  </div>
+</main>
+
+<main class="view" id="v-c">
+  <div class="stage" id="c-stage">
+    <div id="c-z"><canvas id="c-cv" width="1920" height="1080"></canvas></div>
+    <a class="nm" id="c-john" href="john.html">John</a>
+    <a class="nm" id="c-jane" href="jane.html">Jane</a>
+    <a class="nm" id="c-isi" href="#c-menu-isi">Isidore</a>
+    <div id="c-cover"></div><div id="c-cover-l"></div>
+    <nav class="mn sm ui" id="mn-i"><a href="#c-collection" style="left:calc(960*var(--p));top:calc(525*var(--p))">Collection No. 1</a><a href="#c-about" style="left:calc(960*var(--p));top:calc(557*var(--p))">About</a></nav>
+  </div>
+</main>
+
+<main class="view" id="v-b">
+  <a id="brand" href="#blank">JOHN &amp; JANE ISIDORE</a>
+  <ul id="nav">
+    <li><a href="#blank">FUNCTIONAL</a></li>
+    <li><a href="#blank">FUNCTIONLESS</a></li>
+    <li class="coll" id="coll"><a href="#blank">COLLECTIONS</a>
+      <div class="dd"><a href="#blank">ARGENT</a><a href="#blank">STILL LIFES</a></div></li>
+    <li><a href="#blank">CONTACT</a></li>
+  </ul>
+  <span id="yr">2026</span>
+</main>
+
+<main class="view" id="v-about">
+  <div class="stage" id="about-stage">
+    <div class="hd ui"><a class="h1" href="#c-collection">Collections</a><a class="h2" href="#">Custom</a><a class="h3" href="#c-about">About</a><a class="h4" href="#c"><span class="jn">John</span> &amp; Jane&nbsp; Isidore</a></div>
+    <p class="ui" id="ab-p" style="left:calc(353*var(--p));top:calc(535*var(--p));font-size:calc(var(--abfs,var(--fsz))*var(--p))">John &amp; Jane Isidore is a collaboration between Melisa and Noah, two people who really like to make things that spark joy and would like to share them<br>with the world. Started in 2026 the collaboration spans jewelry, to sculpture, and much more yet to come!</p>
+    <a class="ui" id="ab-m" href="mailto:J.J@Isidore.com" style="left:calc(153*var(--p));top:calc(904*var(--p))">J.J@Isidore.com</a>
+  </div>
+</main>
+
+<main class="view" id="v-col">
+  <div id="colscroll"><div id="col-stage">
+    <div class="hd ui"><a class="h1" href="#c-collection">Collections</a><a class="h2" href="#">Custom</a><a class="h3" href="#c-about">About</a><a class="h4" href="#c"><span class="jn">John</span> &amp; Jane&nbsp; Isidore</a></div>
+    <div class="ui txt"><b>Collection No. 1</b><b><span class="vg">set in unimagined worlds following<br>two travellers through their journey<br>collecting 5 sterling silver rings</span><span class="vs">set in unimagined worlds following<br>two travellers through their journey<br>collecting 5 sterling silver rings</span></b></div>
+    <div class="rl ui"><a class="ul" data-r="1" href="#c-ring-1" style="top:calc(753*var(--p))">Ring 1</a><a class="ul" data-r="2" href="#c-ring-2" style="top:calc(789*var(--p))">Ring 2</a><a class="ul" data-r="3" href="#c-ring-3" style="top:calc(825*var(--p))">Ring 3</a><a class="ul" data-r="4" href="#c-ring-4" style="top:calc(861*var(--p))">Ring 4</a><a class="ul" data-r="5" href="#c-ring-5" style="top:calc(897*var(--p))">Ring 5</a></div>
+          <div class="pst" id="pst-col"></div></div></div>
+</main>
+
+<main class="view" id="v-cr">
+  <model-viewer id="rv" alt="Ring, drag to rotate" loading="eager" reveal="auto" disable-zoom disable-pan interaction-prompt="none" shadow-intensity="0" tone-mapping="neutral" exposure="32"
+    camera-orbit="90deg 90deg 968m" min-camera-orbit="90deg 90deg 968m" max-camera-orbit="90deg 90deg 968m" field-of-view="10deg" min-field-of-view="10deg" max-field-of-view="10deg" orientation="0deg 0deg 0deg" scale="1 1 1"><div slot="progress-bar"></div></model-viewer>
+  <div class="stage" id="cr-stage">
+    <div class="hd ui"><a class="h1" href="#c-collection">Collections</a><a class="h2" href="#">Custom</a><a class="h3" href="#c-about">About</a><a class="h4" href="#c"><span class="jn">John</span> &amp; Jane&nbsp; Isidore</a></div>
+    <button class="ui ul sz" data-s="3" style="left:calc(65*var(--p));top:calc(173*var(--p))">3</button><button class="ui ul sz" data-s="3.5" style="left:calc(65*var(--p));top:calc(191*var(--p))">3.5</button><button class="ui ul sz" data-s="4" style="left:calc(65*var(--p));top:calc(209*var(--p))">4</button><button class="ui ul sz" data-s="4.5" style="left:calc(65*var(--p));top:calc(227*var(--p))">4.5</button><button class="ui ul sz" data-s="5" style="left:calc(65*var(--p));top:calc(245*var(--p))">5</button><button class="ui ul sz" data-s="5.5" style="left:calc(65*var(--p));top:calc(263*var(--p))">5.5</button><button class="ui ul sz" data-s="6" style="left:calc(65*var(--p));top:calc(281*var(--p))">6</button><button class="ui ul sz" data-s="6.5" style="left:calc(112*var(--p));top:calc(173*var(--p))">6.5</button><button class="ui ul sz" data-s="7" style="left:calc(112*var(--p));top:calc(191*var(--p))">7</button><button class="ui ul sz" data-s="7.5" style="left:calc(112*var(--p));top:calc(209*var(--p))">7.5</button><button class="ui ul sz on" data-s="8" style="left:calc(112*var(--p));top:calc(227*var(--p))">8</button><button class="ui ul sz" data-s="8.5" style="left:calc(112*var(--p));top:calc(245*var(--p))">8.5</button><button class="ui ul sz" data-s="9" style="left:calc(112*var(--p));top:calc(263*var(--p))">9</button><button class="ui ul sz" data-s="9.5" style="left:calc(112*var(--p));top:calc(281*var(--p))">9.5</button><button class="ui ul sz" data-s="10" style="left:calc(161*var(--p));top:calc(173*var(--p))">10</button><button class="ui ul sz" data-s="10.5" style="left:calc(161*var(--p));top:calc(191*var(--p))">10.5</button><button class="ui ul sz" data-s="11" style="left:calc(161*var(--p));top:calc(209*var(--p))">11</button><button class="ui ul sz" data-s="11.5" style="left:calc(161*var(--p));top:calc(227*var(--p))">11.5</button><button class="ui ul sz" data-s="12" style="left:calc(161*var(--p));top:calc(245*var(--p))">12</button><button class="ui ul sz" data-s="12.5" style="left:calc(161*var(--p));top:calc(263*var(--p))">12.5</button><button class="ui ul sz" data-s="13" style="left:calc(161*var(--p));top:calc(281*var(--p))">13</button>
+    <div class="ui txt"><b>Collection No. 1</b><b><span class="vg">set in unimagined worlds following<br>two travellers through their journey<br>collecting 5 sterling silver rings</span><span class="vs">set in unimagined worlds following<br>two travellers through their journey<br>collecting 5 sterling silver rings</span></b></div>
+    <div class="ui" id="tg" style="left:0;top:0"><button class="ui ul" id="tg-p" style="left:calc(15*var(--p));top:calc(600*var(--p));transform:translateY(-50%);line-height:1">Photos</button><button class="ui ul on" id="tg-r" style="left:calc(173*var(--p));top:calc(600*var(--p));transform:translateY(-50%);line-height:1">Ring</button></div>
+    <div class="rl ui"><a class="ul" data-r="1" href="#c-ring-1" style="top:calc(753*var(--p))">Ring 1</a><a class="ul" data-r="2" href="#c-ring-2" style="top:calc(789*var(--p))">Ring 2</a><a class="ul" data-r="3" href="#c-ring-3" style="top:calc(825*var(--p))">Ring 3</a><a class="ul" data-r="4" href="#c-ring-4" style="top:calc(861*var(--p))">Ring 4</a><a class="ul" data-r="5" href="#c-ring-5" style="top:calc(897*var(--p))">Ring 5</a></div>
+    <div class="pst" id="pst-cr"></div>
+  </div>
+</main>
+
+<main class="view" id="v-il" data-part="all">
+  <model-viewer id="ilS" class="ilm" alt="Interlocked rings, drag to rotate" loading="eager" reveal="auto" disable-zoom disable-pan interaction-prompt="none" shadow-intensity="0" tone-mapping="agx" exposure=".38"
+    camera-orbit="90deg 90deg 968m" min-camera-orbit="90deg 90deg 968m" max-camera-orbit="90deg 90deg 968m" field-of-view="10deg" min-field-of-view="10deg" max-field-of-view="10deg" orientation="0deg 0deg 0deg" scale="1 1 1"><div slot="progress-bar"></div></model-viewer>
+  <div class="stage" id="il-stage">
+    <div class="hd ui"><a class="h1" href="#c-collection">Collections</a><a class="h2" href="#">Custom</a><a class="h3" href="#c-about">About</a><a class="h4" href="#c"><span class="jn">John</span> &amp; Jane&nbsp; Isidore</a></div>
+    <button class="ui ul sz" data-s="3" style="left:calc(65*var(--p));top:calc(173*var(--p))">3</button><button class="ui ul sz" data-s="3.5" style="left:calc(65*var(--p));top:calc(191*var(--p))">3.5</button><button class="ui ul sz" data-s="4" style="left:calc(65*var(--p));top:calc(209*var(--p))">4</button><button class="ui ul sz" data-s="4.5" style="left:calc(65*var(--p));top:calc(227*var(--p))">4.5</button><button class="ui ul sz" data-s="5" style="left:calc(65*var(--p));top:calc(245*var(--p))">5</button><button class="ui ul sz" data-s="5.5" style="left:calc(65*var(--p));top:calc(263*var(--p))">5.5</button><button class="ui ul sz" data-s="6" style="left:calc(65*var(--p));top:calc(281*var(--p))">6</button><button class="ui ul sz" data-s="6.5" style="left:calc(112*var(--p));top:calc(173*var(--p))">6.5</button><button class="ui ul sz" data-s="7" style="left:calc(112*var(--p));top:calc(191*var(--p))">7</button><button class="ui ul sz" data-s="7.5" style="left:calc(112*var(--p));top:calc(209*var(--p))">7.5</button><button class="ui ul sz on" data-s="8" style="left:calc(112*var(--p));top:calc(227*var(--p))">8</button><button class="ui ul sz" data-s="8.5" style="left:calc(112*var(--p));top:calc(245*var(--p))">8.5</button><button class="ui ul sz" data-s="9" style="left:calc(112*var(--p));top:calc(263*var(--p))">9</button><button class="ui ul sz" data-s="9.5" style="left:calc(112*var(--p));top:calc(281*var(--p))">9.5</button><button class="ui ul sz" data-s="10" style="left:calc(161*var(--p));top:calc(173*var(--p))">10</button><button class="ui ul sz" data-s="10.5" style="left:calc(161*var(--p));top:calc(191*var(--p))">10.5</button><button class="ui ul sz" data-s="11" style="left:calc(161*var(--p));top:calc(209*var(--p))">11</button><button class="ui ul sz" data-s="11.5" style="left:calc(161*var(--p));top:calc(227*var(--p))">11.5</button><button class="ui ul sz" data-s="12" style="left:calc(161*var(--p));top:calc(245*var(--p))">12</button><button class="ui ul sz" data-s="12.5" style="left:calc(161*var(--p));top:calc(263*var(--p))">12.5</button><button class="ui ul sz" data-s="13" style="left:calc(161*var(--p));top:calc(281*var(--p))">13</button>
+    <div class="ui txt"><b>Interlocked</b><b>Otherwize separate 925<br>silver and 10k gold rings<br>interlock to become one.<br>A set of two made for a<br>very special friend.</b></div>
+    <div class="ui" id="ilg" style="left:0;top:0"><button class="ui ul" id="il-p" style="left:calc(15*var(--p));top:calc(600*var(--p));transform:translateY(-50%);line-height:1">Photos</button><button class="ui ul on" id="il-r" style="left:calc(173*var(--p));top:calc(600*var(--p));transform:translateY(-50%);line-height:1">Ring</button></div>
+    <div class="rl ui" id="il-rl"><a class="ul on" data-p="all" href="#c-interlocked" style="top:calc(753*var(--p))">Interlocked</a><a class="ul" data-p="gold" href="#c-interlocked" style="top:calc(789*var(--p))">Gold</a><a class="ul" data-p="silver" href="#c-interlocked" style="top:calc(825*var(--p))">Silver</a></div>
+    <div class="pst" id="pst-il"></div>
+  </div>
+</main>
+
+<main class="view" id="v-blank"></main>
+
+<script src="frames.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
