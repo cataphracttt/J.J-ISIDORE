@@ -171,3 +171,26 @@ def fix_big_facets(P,F,Nc,angle=30.0,h=1.2,a_big=2.0,s_big=2.0,beta=0.5,sig_min=
     if verbose:
         dev=np.degrees(np.arccos(np.clip((nrm_c[cbig]*Nc.reshape(-1,3)[cbig]).sum(1),-1,1)));print('changed corners: median %.2f deg, p90 %.2f, p99 %.2f, max %.1f'%(np.median(dev),np.percentile(dev,90),np.percentile(dev,99),dev.max()))
     return pos_c.reshape(nf,3,3),nrm_c.reshape(nf,3,3),cbig.reshape(nf,3)
+
+def sharp_underside(P,F,nrm_c,angle=12.0,grow=40.0,height=4.0,verbose=True):
+    """Hard shading on the bevelled underside of a flat tray.
+    Finds the biggest flat face looking down (the underside of the tray), grows over the downward looking faces that follow it
+    smoothly (up to `grow` degrees between neighbours, not lower than the plane, at most `height` above it) and gives those faces
+    their own smoothing groups at `angle` degrees: flat strips stay flat, the long edges between them stay sharp.
+    Returns the corner normals (nf,3,3) and the number of faces changed."""
+    fn,fa=face_attrs(P,F);cy=P[F][:,:,1].mean(1)
+    down=fn[:,1]<-0.98
+    if not down.any():return nrm_c,0
+    bins=np.arange(cy.min(),cy.max()+0.1,0.05);h,e=np.histogram(cy[down],bins=bins,weights=fa[down]);y0=e[h.argmax()]+0.025
+    seed=down&(np.abs(cy-y0)<0.1)&(fa>0)
+    lab,nc,_,_,W=smooth_groups(P,F,grow)
+    seedlab=np.unique(lab.reshape(-1,3)[seed].reshape(-1))
+    inreg=np.isin(lab.reshape(-1,3),seedlab).any(1)
+    R=inreg&(fn[:,1]<0.05)&(cy>y0-0.06)&(cy<y0+height)
+    if verbose:print('   sharp underside: plane y=%.2f, %d faces, %.0f mm2'%(y0,R.sum(),fa[R].sum()))
+    if not R.any():return nrm_c,0
+    idx=np.where(R)[0];lab2,nc2,fn2,fa2,W2=smooth_groups(P,F[idx],angle)
+    num=np.zeros((nc2,3));np.add.at(num,lab2,(fn2[:,None,:]*W2.reshape(-1,3,1)).reshape(-1,3) if False else np.repeat(fn2,3,axis=0)*W2.reshape(-1,1))
+    num/=np.linalg.norm(num,axis=1,keepdims=True)+1e-20
+    out=nrm_c.copy();out[idx]=num[lab2].reshape(-1,3,3)
+    return out,len(idx)

@@ -24,7 +24,7 @@ Each site (the root, `v2/` and `v4/`) is now split into separate files instead o
 The shared pages (collection, rings, Interlocked, About, portrait) are written once in `style.css` / `app.js`; their markup is present in every html file so the menus and top bar work from any of them. `v4/` is no longer generated from `v2/`; edit its files directly.
 
 Pages:
-- `#c` main page (also the bare URL): interlocking-rings homepage, with `#c-menu`, `#c-menu-jane`, `#c-menu-isi` zoom views, `#c-collection`, `#c-ring-1` to `#c-ring-5` (add `-photos` for the photo view), `#c-isidore`, `#c-isidore-2`, `#c-isidore-lp`, `#c-isidore-2-lp` (Isidore models) and `#c-about`, `#c-interlocked` (Interlocked ring page, add `-photos` for the photo view; reached from the Custom dropdown)
+- `#c` main page (also the bare URL): interlocking-rings homepage, with `#c-menu`, `#c-menu-jane`, `#c-menu-isi` zoom views, `#c-collection`, `#c-ring-1` to `#c-ring-5` (add `-photos` for the photo view), `#c-isidore`, `#c-isidore-2` (Isidore models) and `#c-about`, `#c-interlocked` (Interlocked ring page, add `-photos` for the photo view; reached from the Custom dropdown)
 - `#b` portrait page
 - `#a` first page (cursor-overlap animation): kept in the file but no longer linked
 
@@ -34,23 +34,25 @@ Clone of the main site with the new layout: Helvetica Neue LT Pro Light 14px at 
 - `#c-collection` (v2): the left and right photo columns scroll separately. While the right column is at the very top, scrolling moves both columns together until the first right photo is centred (before the next one peeks); from there the column under the cursor scrolls on its own, and the left column can scroll all the way back up even if the right column is not at the top. When the right column is scrolled back to the very top the two columns are joined again. Photos pass over the text, which stays black; there is no white bar. The old A/B/C grey boxes are gone (`#c-collection-b` and `#c-collection-c` still open this page). `assets/photos/p0003.webp` is the new tighter crop (same proportions, so it fits the same frames on all sites).
 - Ring and Interlocked pages follow the new artboard (sizes without a heading, rings list on the left, photos anchored at x 439 under the header).
 
-## Isidore collection (`#c-isidore`, `#c-isidore-2`, `#c-isidore-lp`, `#c-isidore-2-lp`, all three sites)
-The "Collection No. 1" link on the John & Jane page (`johnandjane.html`) opens `#c-isidore`: the ring select page layout with your model in place of the ring, your description text, no sizes and no Photos/Ring option, no collection page. Models are shown enlarged (6 px per mm, about 520 px wide), load front on facing the viewer (they always reset to front on when you switch), can be dragged to rotate, and switching between them fades like the rings. The right-hand list has four entries:
-- **Ring 1** `#c-isidore`: the tea set with the three rings, `assets/isidore-1.glb` (455,302 triangles, 2.09 MB)
-- **Ring 2** `#c-isidore-2`: the fruit tray on two interlocked rings, `assets/isidore-2.glb` (654,262 triangles, 3.86 MB)
-- **Ring 1 Low Poly** `#c-isidore-lp`: `assets/isidore-1-lp.glb` (269,917 triangles, 41% fewer, 1.33 MB)
-- **Ring 2 Low Poly** `#c-isidore-2-lp`: `assets/isidore-2-lp.glb` (382,638 triangles, 42% fewer, 2.22 MB)
+## Isidore collection (`#c-isidore`, `#c-isidore-2`, all three sites)
+The "Collection No. 1" link on the John & Jane page (`johnandjane.html`) opens `#c-isidore`: the ring select page layout with your model in place of the ring, your description text, no sizes, no Photos/Ring option and no Custom link, no collection page. Models are shown enlarged (6 px per mm, about 520 px wide), load front on facing the viewer (they reset to front on when you switch), can be dragged to rotate, and switching between them fades like the rings. The right-hand list has two entries:
+- **Ring 1** `#c-isidore`: the tea set with the three rings, `assets/isidore-1.glb` (269,909 triangles, 1.33 MB)
+- **Ring 2** `#c-isidore-2`: the fruit tray on two interlocked rings, `assets/isidore-2.glb` (382,638 triangles, 2.22 MB)
 
-Direct links (the same four pages on each site):
-- Root: https://cataphracttt.github.io/J.J-ISIDORE/johnandjane.html#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/johnandjane.html#c-isidore-2) , [Ring 1 Low Poly](https://cataphracttt.github.io/J.J-ISIDORE/johnandjane.html#c-isidore-lp) , [Ring 2 Low Poly](https://cataphracttt.github.io/J.J-ISIDORE/johnandjane.html#c-isidore-2-lp)
-- v2: https://cataphracttt.github.io/J.J-ISIDORE/v2/johnandjane.html#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/v2/johnandjane.html#c-isidore-2) , [Ring 1 Low Poly](https://cataphracttt.github.io/J.J-ISIDORE/v2/johnandjane.html#c-isidore-lp) , [Ring 2 Low Poly](https://cataphracttt.github.io/J.J-ISIDORE/v2/johnandjane.html#c-isidore-2-lp)
-- v4: https://cataphracttt.github.io/J.J-ISIDORE/v4/johnandjane.html#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/v4/johnandjane.html#c-isidore-2) , [Ring 1 Low Poly](https://cataphracttt.github.io/J.J-ISIDORE/v4/johnandjane.html#c-isidore-lp) , [Ring 2 Low Poly](https://cataphracttt.github.io/J.J-ISIDORE/v4/johnandjane.html#c-isidore-2-lp)
+Only the low poly versions are kept (41% / 42% fewer triangles than the originals, indistinguishable at the size shown).
+
+Direct links (the same two pages on each site):
+- Root: https://cataphracttt.github.io/J.J-ISIDORE/johnandjane.html#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/johnandjane.html#c-isidore-2)
+- v2: https://cataphracttt.github.io/J.J-ISIDORE/v2/johnandjane.html#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/v2/johnandjane.html#c-isidore-2)
+- v4: https://cataphracttt.github.io/J.J-ISIDORE/v4/johnandjane.html#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/v4/johnandjane.html#c-isidore-2)
+
+Loading: the 3D viewer, its lighting and every model load only when a ring or Isidore page is opened; nothing 3D is requested while you are on the home page or the menus.
 
 How they are made (details and the scripts in `tools/isidore/`):
-- The models are rebuilt from your two GLB files (`Teacup_render1.glb`, `Fruits_Render.glb`), no longer from the STLs. The shading artefacts on the tray top came from a few huge decimated triangles that carry the stored normals of the sliver triangles around them (each reflects a different wedge of the studio). Those vertices get their normal from a densely sampled copy of the surface; every other vertex keeps the normal stored in your GLB.
-- Silver is the GLB's own material (base colour .8, metallic 1, roughness .2) on every part. Files are meshopt compressed (`gltfpack -cc`, 16-bit positions, 12-bit normals): the full models are 2 and 4 MB instead of 6 and 16 MB. `app.js` switches on the viewer's meshopt decoder (`meshoptDecoderLocation`, set to an empty `data:` script).
-- Lighting is your Blender HDRI (`assets/studio-isidore.hdr`, rolled to match your render, plus a very dim ground bounce) with AgX tone mapping at exposure 24, set by `app.js` for the Isidore pages only (`LOOK` / `setLook`); John's rings keep `studio-neutral.hdr` with neutral tone mapping at exposure 32 and are pixel for pixel unchanged.
-- Low Poly: each part of the model is simplified on its own with an error budget of 0.013 to 0.03 mm (the rings of the fruit model are left alone), so the surface moves by at most 0.05 mm; flat and over-tessellated areas lose the most. Both Low Poly files look the same as the full ones at the size they are shown (about 1 grey level of difference on average).
+- The models are rebuilt from your two GLB files (`Teacup_render1.glb`, `Fruits_Render.glb`). The shading artefacts on the tray top came from a few huge decimated triangles that carry the stored normals of the sliver triangles around them (each reflects a different wedge of the studio). Those vertices get their normal from a densely sampled copy of the surface; every other vertex keeps the normal stored in your GLB. The beveled underside of the tea tray is shaded hard (12 degree smoothing groups), so its long horizontal edges stay sharp.
+- Silver is the GLB's own material (base colour .8, metallic 1, roughness .2) on every part. Files are meshopt compressed (`gltfpack -cc`, 16-bit positions, 12-bit normals). `app.js` switches on the viewer's meshopt decoder (`meshoptDecoderLocation`, set to an empty `data:` script).
+- Lighting is your Blender HDRI (`assets/studio-isidore.hdr`, rolled to match your render, plus a very dim ground bounce) with AgX tone mapping at exposure 24, set by `app.js` for the Isidore pages only (`LOOK` / `setLook`); John's rings keep `studio-neutral.hdr` with neutral tone mapping at exposure 32.
+- Low poly: each part of the model is simplified on its own with an error budget of 0.013 to 0.03 mm (the rings of the fruit model are left alone), so the surface moves by at most 0.05 mm.
 
 ## Rings (both mains)
 - Ring 1 `ring.glb`, ring 2 `brain.glb`, ring 3 `bone.glb`, ring 4 `orchid-big.glb`, ring 5 `orchid-small.glb`. The four new models are your files with the vertices shifted so the finger hole sits on the rotation pivot, plus one invisible degenerate triangle that keeps the bounding box centred (model-viewer pivots on it). Model units are treated as mm, same as ring 1.

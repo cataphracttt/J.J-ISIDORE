@@ -11,13 +11,14 @@ def dedupe(vid,nrm_c):
     q=np.clip(np.round((nrm_c+1)/2*4095),0,4095).astype(np.int64)
     key=(vid.astype(np.int64)<<36)|(q[:,0]<<24)|(q[:,1]<<12)|q[:,2]
     u,first,inv=np.unique(key,return_index=True,return_inverse=True);return first,inv.reshape(-1)
-def process(src,fix=True):
+def process(src,fix=True,sharp_tray=False):
     ms,j=glbio.meshes(src);Ps=[];Ns=[];Is=[];off=0
     for m in ms:
         print('--',m['name'],len(m['pos']),'verts',len(m['idx']),'tris')
         P,F,Nc=weld_with_normals(m['pos'],m['nor'],m['idx'])
         if fix:
             pos_c,nrm_c,chg=isonorm.fix_big_facets(P,F,Nc,verbose=True)
+            if sharp_tray:nrm_c,_=isonorm.sharp_underside(P,F,nrm_c)
         else:
             nrm_c=Nc
         nf=len(F);vid=F.reshape(-1)
@@ -45,7 +46,7 @@ def write_glb(path,pos,nrm,idx,base=0.8,rough=0.2,metal=1.0,name='Model'):
 if __name__=='__main__':
     # python3 build_iso.py NAME SOURCE.glb [nofix]
     name,src=sys.argv[1],sys.argv[2];t=time.time()
-    pos,nrm,idx=process(src,fix=(len(sys.argv)<4 or sys.argv[3]!='nofix'))
+    pos,nrm,idx=process(src,fix=(len(sys.argv)<4 or sys.argv[3]!='nofix'),sharp_tray=(name=='tea'))
     np.savez(f'cache_{name}.npz',pos=pos,nrm=nrm,idx=idx);print('time',time.time()-t,'verts',len(pos),'tris',len(idx))
     p,n=orient(pos,nrm);import os;os.makedirs('out',exist_ok=True)
     write_glb(f'out/{name}_A_f32.glb',p,n,idx)
