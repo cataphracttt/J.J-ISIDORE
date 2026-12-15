@@ -8,7 +8,7 @@ function parse(h){
   if(h==="c-about")return{v:"about",k:h};
   if(h==="c-interlocked"||h==="c-interlocked-photos")return{v:"il",k:h,ph:h.endsWith("photos")};
   if(h==="c-collection"||h==="c-collection-b"||h==="c-collection-c")return{v:"col",k:h,b:true,c:true};
-  if(h==="c-isidore"||h==="c-isidore-2")return{v:"cr",k:h,n:h==="c-isidore"?6:7,ph:false,iso:true}; /* Isidore collection: the ring page layout with the teacup */
+  const mi=/^c-isidore(-2)?(-lp)?$/.exec(h);if(mi)return{v:"cr",k:h,n:(mi[1]?7:6)+(mi[2]?2:0),ph:false,iso:true}; /* Isidore collection, the ring page layout: 6 Ring 1 (tea set), 7 Ring 2 (fruit tray), 8 and 9 their Low Poly versions */
   const m=/^c-ring(?:-([1-5]))?(-photos)?$/.exec(h);if(m)return{v:"cr",k:h,n:+(m[1]||1),ph:!!m[2]};
   if(h==="a"||h==="b"||h==="c"||h==="blank")return{v:h,k:h};return{v:"c",k:"c"}}
 let cur={v:"a"},readyT=0,uT=0,zT=0,prevK="a",lastX=null,lastY=null;
@@ -112,12 +112,18 @@ function setScale(k){curScale=k;rv.setAttribute("scale",k+" "+k+" "+k)}
 function applyScale(anim){tgtScale=targetScale();if(!anim||!curScale){setScale(tgtScale);return}
   cancelAnimationFrame(sraf);let t0=performance.now(),k0=curScale;const step=now=>{const t=clamp((now-t0)/900),e=1-Math.pow(1-t,3);setScale(k0+(tgtScale-k0)*e);if(t<1)sraf=requestAnimationFrame(step)};sraf=requestAnimationFrame(step)}
 function setOrient(){pitch=clamp(pitch,-82,82);rv.setAttribute("orientation",pitch+"deg 0deg "+yaw+"deg")}
-const RINGSRC={1:"../assets/ring.glb",2:"../assets/brain.glb",3:"../assets/bone.glb",4:"../assets/orchid-big.glb",5:"../assets/orchid-small.glb",6:"../assets/teacup.glb",7:"../assets/fruits.glb"};
+const RINGSRC={1:"../assets/ring.glb",2:"../assets/brain.glb",3:"../assets/bone.glb",4:"../assets/orchid-big.glb",5:"../assets/orchid-small.glb",6:"../assets/isidore-1.glb",7:"../assets/isidore-2.glb",8:"../assets/isidore-1-lp.glb",9:"../assets/isidore-2-lp.glb"};
 let ringSrcN=0;
+/* tone mapping, exposure and lighting: John's rings and the Isidore models (6 and up) each have their own */
+const LOOK={ring:["neutral","32","../assets/studio-neutral.hdr"],iso:["agx","24","../assets/studio-isidore.hdr"]};
+function setLook(n){const l=n>=6?LOOK.iso:LOOK.ring;rv.setAttribute("tone-mapping",l[0]);rv.setAttribute("exposure",l[1]);rv.setAttribute("environment-image",l[2])}
 function loadRing(n){n=n||1;
-  if(!ringStarted){ringStarted=true;const s=document.createElement("script");s.type="module";s.src="../assets/model-viewer.min.js";document.head.appendChild(s);rv.setAttribute("environment-image","../assets/studio-neutral.hdr")}
+  if(!ringStarted){ringStarted=true;const s=document.createElement("script");s.type="module";s.src="../assets/model-viewer.min.js";document.head.appendChild(s);
+    /* the Isidore models are meshopt compressed: switch on the decoder the viewer already carries (an empty script url is enough) */
+    customElements.whenDefined("model-viewer").then(()=>{customElements.get("model-viewer").meshoptDecoderLocation="data:text/javascript,;"})}
   if(ringSrcN!==n){ringSrcN=n;clearTimeout(ringSwapT);
-    const go=()=>{rv.setAttribute("src",RINGSRC[n]);setScale(targetScale())};
+    const go=()=>{setLook(n);if(n>=6){yaw=pitch=vy=vp=0} /* the Isidore models always arrive front on, facing the viewer */
+      rv.setAttribute("src",RINGSRC[n]);setScale(targetScale())};
     /* switching rings: fade the current one out first, then swap the model and fade the new one in (no snap) */
     if(rv.classList.contains("on")){rv.classList.remove("on");rv.style.transitionDuration=".4s";ringSwapT=setTimeout(go,420)}else go()}}
 let ringSwapT=0,ringLoaded=false;
@@ -131,8 +137,7 @@ vcr.addEventListener("pointerup",end);vcr.addEventListener("pointercancel",end);
 let ringStack=null,ringN=0;
 const rlCr=document.querySelectorAll("#v-cr .rl a"),szs=document.querySelectorAll("#v-cr .sz");
 function enterRing(p){loadRing(p.n);
-  /* the Isidore models load front on, facing the viewer; the Collections link stays on this page */
-  if(p.iso&&ringSrcN!==p.n){yaw=pitch=vy=vp=0;setOrient()}
+  /* the Collections link of the Isidore pages stays on the Isidore pages */
   const h1=document.querySelector("#v-cr .hd .h1");if(h1)h1.setAttribute("href",p.iso?"#c-isidore":"#c-collection");
   rlCr.forEach(a=>a.classList.toggle("on",+a.dataset.r===p.n));
   vcr.classList.toggle("ph",p.ph);

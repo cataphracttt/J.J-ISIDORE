@@ -145,6 +145,6 @@ html.v4s .hd>a{font-size:calc(16*var(--p))}
 .pst{clip-path:inset(0 -100vw 0 calc(var(--cut)*var(--p)))}
 
 /* Isidore collection (#c-isidore): the ring page with a single model, no sizes, no photo option */
-.rl a[data-r="6"],.rl a[data-r="7"],.txt b.iso{display:none}
-body[data-v^=c-isidore] #v-cr .rl a[data-r="6"],body[data-v^=c-isidore] #v-cr .rl a[data-r="7"],body[data-v^=c-isidore] #v-cr .txt b.iso{display:block}
-body[data-v^=c-isidore] #v-cr .rl a:not([data-r="6"]):not([data-r="7"]),body[data-v^=c-isidore] #v-cr .sz,body[data-v^=c-isidore] #v-cr .szl,body[data-v^=c-isidore] #v-cr #tg,body[data-v^=c-isidore] #v-cr .txt b:not(.iso):not(:first-child){display:none}
+.rl a[href^="#c-isidore"],.txt b.iso{display:none}
+body[data-v^=c-isidore] #v-cr .rl a[href^="#c-isidore"],body[data-v^=c-isidore] #v-cr .txt b.iso{display:block}
+body[data-v^=c-isidore] #v-cr .rl a:not([href^="#c-isidore"]),body[data-v^=c-isidore] #v-cr .sz,body[data-v^=c-isidore] #v-cr .szl,body[data-v^=c-isidore] #v-cr #tg,body[data-v^=c-isidore] #v-cr .txt b:not(.iso):not(:first-child){display:none}
