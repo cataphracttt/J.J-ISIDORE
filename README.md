@@ -46,7 +46,7 @@ Direct links (the same two pages on each site):
 - v2: https://cataphracttt.github.io/J.J-ISIDORE/v2/johnandjane.html#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/v2/johnandjane.html#c-isidore-2)
 - v4: https://cataphracttt.github.io/J.J-ISIDORE/v4/johnandjane.html#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/v4/johnandjane.html#c-isidore-2)
 
-Loading: the 3D viewer, its lighting and every model load only when a ring or Isidore page is opened; nothing 3D is requested while you are on the home page or the menus.
+Loading: the 3D viewer, its lighting and every model load only when a ring or Isidore page is opened; nothing 3D is requested while you are on the home page or the menus (retries, cancelling and the click handling are described under Rings, "How the ring models load").
 
 How they are made (details and the scripts in `tools/isidore/`):
 - The models are rebuilt from your two GLB files (`Teacup_render1.glb`, `Fruits_Render.glb`). The shading artefacts on the tray top came from a few huge decimated triangles that carry the stored normals of the sliver triangles around them (each reflects a different wedge of the studio). Those vertices get their normal from a densely sampled copy of the surface; every other vertex keeps the normal stored in your GLB. The beveled underside of the tea tray is shaded hard (12 degree smoothing groups), so its long horizontal edges stay sharp.
@@ -57,6 +57,15 @@ How they are made (details and the scripts in `tools/isidore/`):
 ## Rings (both mains)
 - Ring 1 `ring.glb`, ring 2 `brain.glb`, ring 3 `bone.glb`, ring 4 `orchid-big.glb`, ring 5 `orchid-small.glb`. The four new models are your files with the vertices shifted so the finger hole sits on the rotation pivot, plus one invisible degenerate triangle that keeps the bounding box centred (model-viewer pivots on it). Model units are treated as mm, same as ring 1.
 - Switching rings fades the current ring out (0.4s), swaps the model, then fades the new one in (0.9s), so there is no snap between rings (original, v2 and v4).
+- Direct links to the ring pages: https://cataphracttt.github.io/J.J-ISIDORE/john.html#c-ring-1 (`#c-ring-2` to `#c-ring-5` for the others), v2 https://cataphracttt.github.io/J.J-ISIDORE/v2/john.html#c-ring-1, v4 https://cataphracttt.github.io/J.J-ISIDORE/v4/john.html#c-ring-1
+
+### How the ring models load (all three sites, same code in each `app.js`)
+Nothing 3D is requested on the home page or the menus. The first ring page opened loads the viewer script (0.3 MB gzipped), the lighting (`studio-neutral.hdr`, 1.8 MB) and that ring's model; every other ring is downloaded when it is first clicked. File sizes and the time they need at 25 Mbps: ring 1 `ring.glb` 4.9 MB (about 2 s), ring 2 `brain.glb` 9.8 MB (3 s), ring 3 `bone.glb` 19.1 MB (6 s), ring 4 `orchid-big.glb` 37.7 MB (12 s), ring 5 `orchid-small.glb` 29.4 MB (10 s); Isidore ring 1 1.3 MB, ring 2 2.2 MB.
+- The page downloads each model itself and hands the viewer the finished file. A download that fails, or goes silent for 20 seconds, is tried again (three more tries). Before this, one dropped connection left that ring blank until the page was reloaded, because the viewer remembered the failure.
+- A download is stopped when the visitor clicks a ring that needs a new download, so a ring they have moved on from no longer shares the bandwidth with the one they want. Rings that finished downloading are kept, and rings the viewer has already built come back instantly.
+- Only the last ring clicked is shown, however fast the clicks come. Going back to the ring that is still in the viewer (even half way through its fade-out) just fades it back in. Before this, clicking ring 2 and then ring 1 again within half a second left ring 1 invisible until another ring was picked.
+- The viewer sometimes reports a load for a ring that has already been replaced; those are ignored, so a ring never fades in empty and then pops in.
+- If the viewer script or the lighting file fails to download, they are requested again.
 - The ring previews are lit by `assets/studio-neutral.hdr`: a copy of the studio HDRI with its pink/warm colour cast removed (red and blue were 3–7% above green), so the silver reads neutral. The temporary 2048px/4K normal-map switch on ring 4 has been removed (the 2048px map is used).
 
 ## Interlocked silver and gold
