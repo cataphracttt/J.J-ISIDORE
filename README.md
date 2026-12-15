@@ -35,6 +35,7 @@ Clone of the main site with the new layout: Helvetica Neue LT Pro Light 14px at 
 
 ## Rings (both mains)
 - Ring 1 `ring.glb`, ring 2 `brain.glb`, ring 3 `bone.glb`, ring 4 `orchid-big.glb`, ring 5 `orchid-small.glb`. The four new models are your files with the vertices shifted so the finger hole sits on the rotation pivot, plus one invisible degenerate triangle that keeps the bounding box centred (model-viewer pivots on it). Model units are treated as mm, same as ring 1.
+- Switching rings fades the current ring out (0.4s), swaps the model, then fades the new one in (0.9s), so there is no snap between rings (original, v2 and v4).
 - The ring previews are lit by `assets/studio-neutral.hdr`: a copy of the studio HDRI with its pink/warm colour cast removed (red and blue were 3–7% above green), so the silver reads neutral. The temporary 2048px/4K normal-map switch on ring 4 has been removed (the 2048px map is used).
 
 ## Interlocked silver and gold

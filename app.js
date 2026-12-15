@@ -105,8 +105,12 @@ const RINGSRC={1:"assets/ring.glb",2:"assets/brain.glb",3:"assets/bone.glb",4:"a
 let ringSrcN=0;
 function loadRing(n){n=n||1;
   if(!ringStarted){ringStarted=true;const s=document.createElement("script");s.type="module";s.src="assets/model-viewer.min.js";document.head.appendChild(s);rv.setAttribute("environment-image","assets/studio-neutral.hdr")}
-  if(ringSrcN!==n){ringSrcN=n;rv.classList.remove("on");rv.setAttribute("src",RINGSRC[n]);setScale(targetScale())}}
-rv.addEventListener("load",()=>{applyScale(false);setOrient();rv.classList.add("on")});
+  if(ringSrcN!==n){ringSrcN=n;clearTimeout(ringSwapT);
+    const go=()=>{rv.setAttribute("src",RINGSRC[n]);setScale(targetScale())};
+    /* switching rings: fade the current one out first, then swap the model and fade the new one in (no snap) */
+    if(rv.classList.contains("on")){rv.classList.remove("on");rv.style.transitionDuration=".4s";ringSwapT=setTimeout(go,420)}else go()}}
+let ringSwapT=0,ringLoaded=false;
+rv.addEventListener("load",()=>{applyScale(false);setOrient();if(ringLoaded)rv.style.transitionDuration=".9s";ringLoaded=true;rv.classList.add("on")});
 function inertia(){rraf=0;if(drag)return;yaw+=vy;pitch+=vp;vy*=.93;vp*=.93;setOrient();if(Math.abs(vy)+Math.abs(vp)>.01)rraf=requestAnimationFrame(inertia)}
 vcr.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,#tg,.cdd")||vcr.classList.contains("ph"))return;drag=true;lx=e.clientX;ly=e.clientY;vy=vp=0;vcr.setPointerCapture(e.pointerId);vcr.style.cursor="grabbing"});
 vcr.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
