@@ -5,6 +5,7 @@ function parse(h){
   if(h==="c-about")return{v:"about",k:h};
   if(h==="c-interlocked"||h==="c-interlocked-photos")return{v:"il",k:h,ph:h.endsWith("photos")};
   if(h==="c-collection")return{v:"col",k:h};
+  if(h==="c-isidore")return{v:"cr",k:h,n:6,ph:false,iso:true}; /* Isidore collection: the ring page layout with the teacup */
   const m=/^c-ring(?:-([1-5]))?(-photos)?$/.exec(h);if(m)return{v:"cr",k:h,n:+(m[1]||1),ph:!!m[2]};
   if(h==="a"||h==="b"||h==="c"||h==="blank")return{v:h,k:h};return{v:"c",k:"c"}}
 let cur={v:"a"},readyT=0,uT=0,zT=0,prevK="a",lastX=null,lastY=null;
@@ -96,12 +97,13 @@ let selSize=8,pxU0=0,curScale=0,tgtScale=0,sraf=0,yaw=0,pitch=0,vy=0,vp=0,drag=f
 const IDMM={3:14.1,3.5:14.5,4:14.9,4.5:15.3,5:15.7,5.5:16.1,6:16.5,6.5:16.9,7:17.3,7.5:17.7,8:18.1,8.5:18.5,9:18.9,9.5:19.4,10:19.8,10.5:20.2,11:20.6,11.5:21,12:21.4,12.5:21.8,13:22.2};
 const idmm=s=>IDMM[s];
 function unitPx(){return (rv.clientHeight||640)/(2*RAD*Math.tan(FOV/2*Math.PI/180))}
-function targetScale(){const u=pxmm*idmm(selSize)/ID0;return u/unitPx()}
+function targetScale(){const u=ringSrcN===6?6:pxmm*idmm(selSize)/ID0; /* the tea set is modelled in mm and is shown enlarged (6 px per mm, about 520px wide) so it reads on the page */
+  return u/unitPx()}
 function setScale(k){curScale=k;rv.setAttribute("scale",k+" "+k+" "+k)}
 function applyScale(anim){tgtScale=targetScale();if(!anim||!curScale){setScale(tgtScale);return}
   cancelAnimationFrame(sraf);let t0=performance.now(),k0=curScale;const step=now=>{const t=clamp((now-t0)/900),e=1-Math.pow(1-t,3);setScale(k0+(tgtScale-k0)*e);if(t<1)sraf=requestAnimationFrame(step)};sraf=requestAnimationFrame(step)}
 function setOrient(){pitch=clamp(pitch,-82,82);rv.setAttribute("orientation",pitch+"deg 0deg "+yaw+"deg")}
-const RINGSRC={1:"assets/ring.glb",2:"assets/brain.glb",3:"assets/bone.glb",4:"assets/orchid-big.glb",5:"assets/orchid-small.glb"};
+const RINGSRC={1:"assets/ring.glb",2:"assets/brain.glb",3:"assets/bone.glb",4:"assets/orchid-big.glb",5:"assets/orchid-small.glb",6:"assets/teacup.glb"};
 let ringSrcN=0;
 function loadRing(n){n=n||1;
   if(!ringStarted){ringStarted=true;const s=document.createElement("script");s.type="module";s.src="assets/model-viewer.min.js";document.head.appendChild(s);rv.setAttribute("environment-image","assets/studio-neutral.hdr")}
@@ -120,13 +122,16 @@ vcr.addEventListener("pointerup",end);vcr.addEventListener("pointercancel",end);
 let ringStack=null,ringN=0;
 const rlCr=document.querySelectorAll("#v-cr .rl a"),szs=document.querySelectorAll("#v-cr .sz");
 function enterRing(p){loadRing(p.n);
+  /* the tea set is seen from slightly above; the Collections link stays on this page */
+  ["camera-orbit","min-camera-orbit","max-camera-orbit"].forEach(a=>rv.setAttribute(a,"90deg "+(p.iso?"72deg":"90deg")+" 968m"));
+  const h1=document.querySelector("#v-cr .hd .h1");if(h1)h1.setAttribute("href",p.iso?"#c-isidore":"#c-collection");
   rlCr.forEach(a=>a.classList.toggle("on",+a.dataset.r===p.n));
   vcr.classList.toggle("ph",p.ph);
   document.getElementById("tg-r").classList.toggle("on",!p.ph);document.getElementById("tg-p").classList.toggle("on",p.ph);
   document.getElementById("tg-p").onclick=()=>{location.hash="c-ring-"+p.n+"-photos"};
   document.getElementById("tg-r").onclick=()=>{location.hash="c-ring-"+p.n};
-  rlCr.forEach(a=>a.setAttribute("href","#c-ring-"+a.dataset.r+(p.ph?"-photos":"")));
-  if(ringN!==p.n){ringN=p.n;ringStack=makeStack(document.getElementById("pst-cr"),PH.filter(e=>e[3].includes(p.n)),null)}
+  rlCr.forEach(a=>{if(a.dataset.r!=="6")a.setAttribute("href","#c-ring-"+a.dataset.r+(p.ph?"-photos":""))});
+  if(!p.iso&&ringN!==p.n){ringN=p.n;ringStack=makeStack(document.getElementById("pst-cr"),PH.filter(e=>e[3].includes(p.n)),null)}
   activeStack=p.ph?ringStack:null;if(p.ph)ringStack.reset()}
 function leaveRing(){if(cur.v!=="col")activeStack=null}
 szs.forEach(b=>b.addEventListener("click",()=>{const s=parseFloat(b.dataset.s);selSize=s;szs.forEach(x=>x.classList.toggle("on",parseFloat(x.dataset.s)===selSize));applyScale(true)}));

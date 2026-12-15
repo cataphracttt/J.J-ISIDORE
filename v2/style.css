@@ -125,3 +125,8 @@ button.ui{background:none;border:0;font:inherit;font-size:calc(var(--fs,16)*var(
 #v-col.vc .hd::before{display:none}
 #v-col.vc .hd,#v-col.vc .txt,#v-col.vc .rl{z-index:1}
 #v-col.vc .colc{z-index:2;pointer-events:none}
+
+/* Isidore collection (#c-isidore): the ring page with a single model, no sizes, no photo option */
+.rl a[data-r="6"],.txt b.iso{display:none}
+body[data-v=c-isidore] #v-cr .rl a[data-r="6"],body[data-v=c-isidore] #v-cr .txt b.iso{display:block}
+body[data-v=c-isidore] #v-cr .rl a:not([data-r="6"]),body[data-v=c-isidore] #v-cr .sz,body[data-v=c-isidore] #v-cr .szl,body[data-v=c-isidore] #v-cr #tg,body[data-v=c-isidore] #v-cr .txt b:not(.iso):not(:first-child){display:none}
