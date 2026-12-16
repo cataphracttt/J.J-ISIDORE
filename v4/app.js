@@ -19,7 +19,7 @@ function route(){let h=(location.hash||"#c").slice(1);
   if(NAVID[h]&&!scenes.c.ready()){const w=h;scenes.c.when(()=>{if((location.hash||"#c").slice(1)===w)route()});h="c"}
   const p=parse(h);cur=p;
   for(const n in views)views[n].classList.toggle("on",n===p.v);
-  closeDD();clearTimeout(readyT);const mnId={"c-menu":"mn-j","c-menu-jane":"mn-ja","c-menu-isi":"mn-i"}[p.k];document.querySelectorAll(".mn").forEach(m=>{m.classList.remove("ready");m.classList.toggle("on",m.id===mnId)});if(mnId)readyT=setTimeout(()=>document.getElementById(mnId).classList.add("ready"),1400);
+  closeDD();clearTimeout(readyT);const mnId={"c-menu":"mn-j","c-menu-jane":"mn-ja","c-menu-isi":"mn-i"}[p.k];document.querySelectorAll(".mn").forEach(m=>{m.classList.remove("ready","cu-open");m.classList.toggle("on",m.id===mnId)});if(mnId)readyT=setTimeout(()=>document.getElementById(mnId).classList.add("ready"),1400);
   body.dataset.v=p.k;
   const s=scenes[p.v];if(s){s.load();s.kick()}
   clearTimeout(uT);clearTimeout(zT);const wasZoom=/^c-menu/.test(prevK);prevK=p.k;
@@ -30,6 +30,8 @@ function route(){let h=(location.hash||"#c").slice(1);
   else scenes.c.unpin(lastX,lastY);
   if(p.v==="col"){enterCol(p);ringPreload()}if(p.v==="il")enterIL(p);else if(p.v==="cr")enterRing(p);else leaveRing()}
 addEventListener("hashchange",route);
+/* zoomed menus: Custom opens the pages under it (for now Interlocked), a second click closes it again */
+document.querySelectorAll(".mn .cu").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();a.setAttribute("aria-expanded",a.parentNode.classList.toggle("cu-open"))}));
 
 /* ring scenes: proximity-scrubbed stills (shared by pages A and C) */
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -307,3 +309,13 @@ setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>PH.concat(ILPH).forE
 route();
 setTimeout(()=>scenes.c.load(),1800);
 /* the 3D viewer, its lighting and the models load only when a ring page is opened */
+/* the page switcher sits over the header text on this page: it never moves, it fades out very slowly and comes back while the pointer is near it */
+(function(){const R=document.documentElement,els=[document.getElementById("sw"),document.getElementById("sw3")].filter(Boolean);
+  if(!els.length||!matchMedia("(hover:hover)").matches)return; /* touch screens have no hover, so there it stays put */
+  let t=0,near=false;
+  const fadeLater=ms=>{clearTimeout(t);t=setTimeout(()=>{if(!near)R.classList.add("sw-fade")},ms)};
+  const box=()=>{let l=1e9,tp=1e9,r=-1e9,b=-1e9;els.forEach(e=>{const q=e.getBoundingClientRect();l=Math.min(l,q.left);tp=Math.min(tp,q.top);r=Math.max(r,q.right);b=Math.max(b,q.bottom)});return[l,tp,r,b]};
+  addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;const q=box(),m=14,n=e.clientX>=q[0]-m&&e.clientX<=q[2]+m&&e.clientY>=q[1]-m&&e.clientY<=q[3]+m;
+    if(n===near)return;near=n;if(n){clearTimeout(t);R.classList.remove("sw-fade")}else fadeLater(900)},{passive:true});
+  R.addEventListener("pointerleave",()=>{near=false;fadeLater(900)});
+  fadeLater(2000)})();

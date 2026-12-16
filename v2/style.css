@@ -46,6 +46,15 @@ body[data-v=c-menu] #c-cover,body[data-v=c-menu-jane] #c-cover-l{opacity:1}
 .mn.on a{opacity:1;pointer-events:auto;transition:opacity .5s ease .85s}
 .mn.on.ready a{transition:opacity .21s ease}
 .mn.on.ready a:hover{opacity:.55;transition-duration:.35s}
+/* Custom opens the pages under it (for now Interlocked); About slides down to make room */
+.mn .sub{padding:calc(4*var(--p)) calc(30*var(--p))}
+.mn.on .sub{opacity:0;pointer-events:none;transition:opacity .25s ease}
+.mn.on.cu-open .sub{opacity:1;pointer-events:auto;transition:opacity .4s ease .12s}
+.mn.on.ready.cu-open .sub{transition:opacity .4s ease .12s}
+.mn .ab{transition:opacity .4s ease,top .45s cubic-bezier(.2,.7,.2,1)}
+.mn.on .ab{transition:opacity .5s ease .85s,top .45s cubic-bezier(.2,.7,.2,1)}
+.mn.on.ready .ab{transition:opacity .21s ease,top .45s cubic-bezier(.2,.7,.2,1)}
+.mn.cu-open .ab{top:calc(649*var(--p))!important}
 .stage,#col-stage{--p:calc(100cqw/1920);--fs:16}
 .ui{position:absolute;margin:0;padding:0;font-size:calc(var(--fs,16)*var(--p));line-height:calc(27.43*var(--p));letter-spacing:.01em;color:#111;white-space:nowrap;font-weight:300}
 .ui a,a.ui,button.ui{cursor:pointer;transition:opacity .21s ease}

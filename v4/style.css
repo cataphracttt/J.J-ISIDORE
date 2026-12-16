@@ -48,6 +48,15 @@ body[data-v=c-menu] #c-cover,body[data-v=c-menu-jane] #c-cover-l{opacity:1}
 .mn.on a{opacity:1;pointer-events:auto;transition:opacity .5s ease .85s}
 .mn.on.ready a{transition:opacity .21s ease}
 .mn.on.ready a:hover{opacity:.55;transition-duration:.35s}
+/* Custom opens the pages under it (for now Interlocked); About slides down to make room */
+.mn .sub{padding:calc(4*var(--p)) calc(30*var(--p))}
+.mn.on .sub{opacity:0;pointer-events:none;transition:opacity .25s ease}
+.mn.on.cu-open .sub{opacity:1;pointer-events:auto;transition:opacity .4s ease .12s}
+.mn.on.ready.cu-open .sub{transition:opacity .4s ease .12s}
+.mn .ab{transition:opacity .4s ease,top .45s cubic-bezier(.2,.7,.2,1)}
+.mn.on .ab{transition:opacity .5s ease .85s,top .45s cubic-bezier(.2,.7,.2,1)}
+.mn.on.ready .ab{transition:opacity .21s ease,top .45s cubic-bezier(.2,.7,.2,1)}
+.mn.cu-open .ab{top:calc(649*var(--p))!important}
 .stage,#col-stage{--p:calc(100cqw/1920);--fs:var(--fsz)}
 .ui{position:absolute;margin:0;padding:0;font-size:calc(var(--fs,16)*var(--p));line-height:calc(24*var(--p));letter-spacing:var(--ls);color:#111;white-space:nowrap;font-weight:300}
 .ui a,a.ui,button.ui{cursor:pointer;transition:opacity .21s ease}
@@ -118,9 +127,10 @@ html.v4s .jn{font-style:italic}
 html.v4g #sw3 a:nth-child(1),html.v4s #sw3 a:nth-child(2){background:#000}
 html.v4g .vs,html.v4s .vg{display:none}
 html.v4s .hd>a{font-size:calc(16*var(--p))}
-/* artboard header starts at x 15, y 16, so the switchers sit just below it */
-#sw{top:calc(40px + env(safe-area-inset-top,0px))}
-#sw3{top:calc(57px + env(safe-area-inset-top,0px))}
+/* the artboard header starts at x 15, y 16, right under the switchers: they keep their place at the top left and it fades out very slowly (8 s) and returns when the pointer comes near */
+#sw,#sw3{transition:opacity .5s ease}
+html.sw-fade #sw,html.sw-fade #sw3{opacity:.12;pointer-events:none;transition:opacity 8s ease}
+html.sw-fade #sw:focus-within,html.sw-fade #sw3:focus-within{opacity:1;pointer-events:auto;transition:opacity .5s ease}
 #colscroll{overflow:hidden;display:flex;align-items:center;justify-content:center}
 #col-stage{height:calc(var(--W)*1080/1920);margin:0}
 .pst{clip-path:inset(0 -100vw 0 calc(var(--cut)*var(--p)))}

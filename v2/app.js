@@ -16,7 +16,7 @@ function route(){let h=(location.hash||"#c").slice(1);
   if(NAVID[h]&&!scenes.c.ready()){const w=h;scenes.c.when(()=>{if((location.hash||"#c").slice(1)===w)route()});h="c"}
   const p=parse(h);cur=p;
   for(const n in views)views[n].classList.toggle("on",n===p.v);
-  closeDD();clearTimeout(readyT);const mnId={"c-menu":"mn-j","c-menu-jane":"mn-ja","c-menu-isi":"mn-i"}[p.k];document.querySelectorAll(".mn").forEach(m=>{m.classList.remove("ready");m.classList.toggle("on",m.id===mnId)});if(mnId)readyT=setTimeout(()=>document.getElementById(mnId).classList.add("ready"),1400);
+  closeDD();clearTimeout(readyT);const mnId={"c-menu":"mn-j","c-menu-jane":"mn-ja","c-menu-isi":"mn-i"}[p.k];document.querySelectorAll(".mn").forEach(m=>{m.classList.remove("ready","cu-open");m.classList.toggle("on",m.id===mnId)});if(mnId)readyT=setTimeout(()=>document.getElementById(mnId).classList.add("ready"),1400);
   body.dataset.v=p.k;
   const s=scenes[p.v];if(s){s.load();s.kick()}
   clearTimeout(uT);clearTimeout(zT);const wasZoom=/^c-menu/.test(prevK);prevK=p.k;
@@ -27,6 +27,8 @@ function route(){let h=(location.hash||"#c").slice(1);
   else scenes.c.unpin(lastX,lastY);
   if(p.v==="col"){enterCol(p);ringPreload()}if(p.v==="il")enterIL(p);else if(p.v==="cr")enterRing(p);else leaveRing()}
 addEventListener("hashchange",route);
+/* zoomed menus: Custom opens the pages under it (for now Interlocked), a second click closes it again */
+document.querySelectorAll(".mn .cu").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();a.setAttribute("aria-expanded",a.parentNode.classList.toggle("cu-open"))}));
 
 /* ring scenes: proximity-scrubbed stills (shared by pages A and C) */
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
