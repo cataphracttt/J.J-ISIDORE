@@ -137,25 +137,10 @@ function setLook(n){const l=n>=6?LOOK.iso:LOOK.ring;rv.setAttribute("tone-mappin
    The models are big (5 to 38 MB), so the page downloads them itself and hands the viewer the finished file:
    - a download that fails or stalls is tried again, and one the visitor has moved on from is stopped, so it does not share the bandwidth with the ring they want
    - only the last ring asked for is shown, however fast they click; going back to the ring that is still in the viewer just fades it back in
-   - a thin line in the middle of the page shows the download progress when a ring takes longer than a moment
    - when the Collection page opens, the viewer, the lighting and ring 1 are fetched quietly so the first ring appears almost at once */
 const RINGJS=RINGSRC[1].replace("ring.glb","model-viewer.min.js");
 let ringShownN=0,ringSetN=0,ringPhase=0,ringSwapT=0,ringLoaded=false,ringErr=0,ringHooked=false;
-const ringBlob={},ringDL={},ringEnv={},ringPrg={};let ringBarUrls=[],ringBarT=0,ringBarRaf=0,ringPreT=0;
-/* the progress line: it only appears when a ring has not shown up after a moment, fills as the model and the lighting file come in, and fades out as the ring fades in */
-const ringBar=document.createElement("i"),ringBarFill=document.createElement("b"),crStage=document.getElementById("cr-stage");
-ringBar.id="rbar";ringBar.setAttribute("aria-hidden","true");ringBar.appendChild(ringBarFill);if(crStage)crStage.appendChild(ringBar);
-function ringBarSet(f){ringBarFill.style.transform="scaleX("+Math.max(.04,Math.min(1,f))+")"}
-function ringBarTick(){if(ringBarRaf)return;ringBarRaf=requestAnimationFrame(()=>{ringBarRaf=0;
-  let l=0,t=0,ok=true;for(const u of ringBarUrls){const q=ringPrg[u];if(!q||!q.t){ok=false;break}l+=q.l;t+=q.t}
-  ringBarSet(ok&&t?.04+.9*Math.min(1,l/t):.04)})}
-function ringBarWant(n){clearTimeout(ringBarT);const e=(n>=6?LOOK.iso:LOOK.ring)[2];
-  ringBarUrls=[RINGSRC[n]];if(!(ringPrg[e]&&ringPrg[e].done))ringBarUrls.push(e); /* the lighting file only counts while it is still coming in */
-  ringBarFill.style.transition="none";ringBarSet(0);void ringBarFill.offsetWidth;ringBarFill.style.transition="";
-  if(ringShownN===n)return;
-  if(ringBar.classList.contains("on"))ringBarTick();
-  else ringBarT=setTimeout(()=>{if(ringSrcN===n&&ringShownN!==n){ringBar.classList.add("on");ringBarTick()}},ringBlob[n]?1200:350)} /* a ring that is already downloaded only needs a moment to build, so the line waits longer for it */
-function ringBarHide(failed){clearTimeout(ringBarT);if(!failed)ringBarSet(1);ringBar.classList.remove("on")}
+const ringBlob={},ringDL={},ringEnv={};let ringPreT=0;
 function ringStart(t){t=t||0;if(ringStarted)return;ringStarted=true;
   const s=document.createElement("script");s.type="module";s.src=RINGJS+(t?"?r="+t:"");
   s.onerror=()=>{s.remove();ringStarted=false;if(t<3)setTimeout(()=>{if(ringSrcN)ringStart(t+1)},1500*(t+1))};
@@ -171,15 +156,14 @@ async function ringPull(url,d,type){
     try{
       const r=await fetch(url,{signal:ctl.signal,cache:t?"reload":"default"});
       if(!r.ok)throw new Error("HTTP "+r.status);
-      const total=r.headers.get("content-encoding")?0:+r.headers.get("content-length")||0,parts=[],q=ringPrg[url]={l:0,t:total,done:false};
+      const total=+r.headers.get("content-length")||0,parts=[];
       if(r.body&&r.body.getReader){const rd=r.body.getReader();let last=Date.now();
         wd=setInterval(()=>{if(Date.now()-last>20000)ctl.abort()},2000); /* nothing received for 20 s: give up on this try */
-        for(;;){const x=await rd.read();if(x.done)break;parts.push(x.value);q.l+=x.value.length;last=Date.now();ringBarTick()}
+        for(;;){const x=await rd.read();if(x.done)break;parts.push(x.value);last=Date.now()}
         clearInterval(wd)}
       else parts.push(await r.blob());
       const blob=new Blob(parts,{type:type});
-      if(total&&blob.size!==total)throw new Error("incomplete download");
-      q.l=q.t=blob.size;q.done=true;ringBarTick();
+      if(total&&!r.headers.get("content-encoding")&&blob.size!==total)throw new Error("incomplete download");
       return blob
     }catch(e){clearInterval(wd);if(d.gone||t>=3)throw e;await new Promise(f=>setTimeout(f,1000*(t+1)))}}}
 function ringFetch(n){
@@ -194,7 +178,7 @@ function ringFetch(n){
 function ringWarm(n){const u=(n>=6?LOOK.iso:LOOK.ring)[2];
   if(!ringEnv[u]){ringEnv[u]=ringPull(u,{gone:false,ctl:null},"").then(()=>true);ringEnv[u].catch(()=>{delete ringEnv[u]})}
   return ringEnv[u]}
-function ringShow(){ringBarHide();rv.style.transitionDuration=ringLoaded?".9s":"";ringLoaded=true;rv.classList.add("on")}
+function ringShow(){rv.style.transitionDuration=ringLoaded?".9s":"";ringLoaded=true;rv.classList.add("on")}
 /* hand a downloaded ring to the viewer (fresh: a new address, so the viewer builds it again instead of reusing what it remembers) */
 function ringApply(n,fresh){const b=ringBlob[n];if(!b)return;
   if(fresh&&b.url){URL.revokeObjectURL(b.url);b.url=""}
@@ -205,14 +189,14 @@ function ringApply(n,fresh){const b=ringBlob[n];if(!b)return;
 /* bring the viewer to the ring that is wanted now: safe to call at any time, as often as needed */
 function ringSync(){const n=ringSrcN;if(!n)return;
   if(ringShownN===n){clearTimeout(ringSwapT);ringPhase=0;ringShow();return} /* the viewer already holds it (maybe half way through fading out): fade it back in */
-  const dl=ringFetch(n);dl.catch(()=>{if(ringSrcN===n&&ringShownN!==n)ringBarHide(true)});ringWarm(n).catch(()=>{}); /* both start at once, also while the previous ring is still fading out */
+  const dl=ringFetch(n);dl.catch(()=>{});ringWarm(n).catch(()=>{}); /* both start at once, also while the previous ring is still fading out */
   if(ringPhase===1)return; /* the previous ring is fading out; when it is gone this runs again */
   /* switching rings: fade the current one out first, then swap the model and fade the new one in (no snap) */
   if(rv.classList.contains("on")){ringPhase=1;rv.classList.remove("on");rv.style.transitionDuration=".4s";ringSwapT=setTimeout(()=>{ringPhase=0;ringSync()},420);return}
   Promise.all([dl,ringWarm(n).catch(()=>0)]).then(()=>{if(ringSrcN===n&&ringPhase===0&&ringSetN!==n)ringApply(n)},()=>{})}
 function loadRing(n){n=n||1;ringStart();
   if(ringSrcN===n&&(ringShownN===n||ringSetN===n||ringDL[n]||ringPhase===1))return; /* already on its way (or on screen) */
-  ringSrcN=n;ringBarWant(n);ringSync()}
+  ringSrcN=n;ringSync()}
 /* the Collection page is open: quietly get the viewer, the lighting and ring 1 ready, so the first ring appears almost at once.
    Nothing else is disturbed: if another download is already running (or ring 1 is here) this does nothing */
 function ringPreload(){clearTimeout(ringPreT);ringPreT=setTimeout(()=>{
@@ -228,10 +212,10 @@ rv.addEventListener("load",e=>{
   applyScale(false);setOrient();ringShow()});
 rv.addEventListener("error",()=>{
   /* the viewer could not build the model (lighting file or model damaged): try again with a fresh copy, the second time downloading it again */
-  const n=ringSetN;if(!n||n!==ringSrcN)return;if(ringErr>=2){ringBarHide(true);return}ringErr++;
+  const n=ringSetN;if(!n||n!==ringSrcN||ringErr>=2)return;ringErr++;
   setTimeout(()=>{if(ringSrcN!==n)return;rv.removeAttribute("environment-image");
     if(ringErr>1&&ringBlob[n]){if(ringBlob[n].url)URL.revokeObjectURL(ringBlob[n].url);delete ringBlob[n];ringSetN=0;ringSync()}else ringApply(n,true)},800*ringErr)});
-addEventListener("online",()=>{if(ringSrcN&&ringShownN!==ringSrcN&&!ringDL[ringSrcN]&&ringPhase===0){ringBarWant(ringSrcN);ringSync()}});
+addEventListener("online",()=>{if(ringSrcN&&ringShownN!==ringSrcN&&!ringDL[ringSrcN]&&ringPhase===0)ringSync()});
 function inertia(){rraf=0;if(drag)return;yaw+=vy;pitch+=vp;vy*=.93;vp*=.93;setOrient();if(Math.abs(vy)+Math.abs(vp)>.01)rraf=requestAnimationFrame(inertia)}
 vcr.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,#tg,.cdd")||vcr.classList.contains("ph"))return;drag=true;lx=e.clientX;ly=e.clientY;vy=vp=0;vcr.setPointerCapture(e.pointerId);vcr.style.cursor="grabbing"});
 vcr.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
