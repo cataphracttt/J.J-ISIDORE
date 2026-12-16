@@ -31,13 +31,20 @@ def orient(pos,nrm):
     # source glTF (+Z faces the camera, +X right) -> viewer convention (camera on +X, screen-right = -Z): X'=z, Z'=-x
     R=np.array([[0,0,1],[0,1,0],[-1,0,0.]])
     p=pos@R.T;n=nrm@R.T;p=p-(p.min(0)+p.max(0))/2;return p,n
-def write_glb(path,pos,nrm,idx,base=0.8,rough=0.2,metal=1.0,name='Model'):
+def write_glb(path,pos,nrm,idx,base=0.8,rough=0.2,metal=1.0,name='Model',col=None):
+    """float32 GLB with one silver primitive; col (optional, one value per vertex in 0..1) is written as COLOR_0 (white x col), which multiplies the base colour"""
     pos=pos.astype(np.float32);nrm=nrm.astype(np.float32);ib=idx.astype(np.uint32).reshape(-1)
-    bin_=pos.tobytes()+nrm.tobytes()+ib.tobytes()
-    bv=[{"buffer":0,"byteOffset":0,"byteLength":pos.nbytes,"target":34962},{"buffer":0,"byteOffset":pos.nbytes,"byteLength":nrm.nbytes,"target":34962},{"buffer":0,"byteOffset":pos.nbytes+nrm.nbytes,"byteLength":ib.nbytes,"target":34963}]
-    acc=[{"bufferView":0,"componentType":5126,"count":len(pos),"type":"VEC3","min":pos.min(0).tolist(),"max":pos.max(0).tolist()},{"bufferView":1,"componentType":5126,"count":len(pos),"type":"VEC3"},{"bufferView":2,"componentType":5125,"count":len(ib),"type":"SCALAR"}]
+    if col is None:
+        bin_=pos.tobytes()+nrm.tobytes()+ib.tobytes();attrs={"POSITION":0,"NORMAL":1};ii=2
+        bv=[{"buffer":0,"byteOffset":0,"byteLength":pos.nbytes,"target":34962},{"buffer":0,"byteOffset":pos.nbytes,"byteLength":nrm.nbytes,"target":34962},{"buffer":0,"byteOffset":pos.nbytes+nrm.nbytes,"byteLength":ib.nbytes,"target":34963}]
+        acc=[{"bufferView":0,"componentType":5126,"count":len(pos),"type":"VEC3","min":pos.min(0).tolist(),"max":pos.max(0).tolist()},{"bufferView":1,"componentType":5126,"count":len(pos),"type":"VEC3"},{"bufferView":2,"componentType":5125,"count":len(ib),"type":"SCALAR"}]
+    else:
+        cc=np.repeat(np.asarray(col,np.float32).reshape(-1,1),3,1);assert len(cc)==len(pos)
+        bin_=pos.tobytes()+nrm.tobytes()+cc.tobytes()+ib.tobytes();attrs={"POSITION":0,"NORMAL":1,"COLOR_0":2};ii=3
+        bv=[{"buffer":0,"byteOffset":0,"byteLength":pos.nbytes,"target":34962},{"buffer":0,"byteOffset":pos.nbytes,"byteLength":nrm.nbytes,"target":34962},{"buffer":0,"byteOffset":pos.nbytes+nrm.nbytes,"byteLength":cc.nbytes,"target":34962},{"buffer":0,"byteOffset":pos.nbytes+nrm.nbytes+cc.nbytes,"byteLength":ib.nbytes,"target":34963}]
+        acc=[{"bufferView":0,"componentType":5126,"count":len(pos),"type":"VEC3","min":pos.min(0).tolist(),"max":pos.max(0).tolist()},{"bufferView":1,"componentType":5126,"count":len(pos),"type":"VEC3"},{"bufferView":2,"componentType":5126,"count":len(pos),"type":"VEC3"},{"bufferView":3,"componentType":5125,"count":len(ib),"type":"SCALAR"}]
     j={"asset":{"version":"2.0","generator":"isidore build"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0,"name":name}],
-       "meshes":[{"name":name,"primitives":[{"attributes":{"POSITION":0,"NORMAL":1},"indices":2,"material":0}]}],
+       "meshes":[{"name":name,"primitives":[{"attributes":attrs,"indices":ii,"material":0}]}],
        "materials":[{"name":"Silver","doubleSided":True,"pbrMetallicRoughness":{"baseColorFactor":[base,base,base,1],"metallicFactor":metal,"roughnessFactor":rough}}],
        "buffers":[{"byteLength":len(bin_)}],"bufferViews":bv,"accessors":acc}
     js=json.dumps(j,separators=(',',':')).encode();js+=b' '*((4-len(js)%4)%4);bin_+=b'\0'*((4-len(bin_)%4)%4)

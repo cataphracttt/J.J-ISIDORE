@@ -37,10 +37,10 @@ Clone of the main site with the new layout: Helvetica Neue LT Pro Light 14px at 
 
 ## Isidore collection (`#c-isidore`, `#c-isidore-2`, all three sites)
 The "Collection No. 1" link on the John & Jane page (`johnandjane.html`) opens `#c-isidore`: the ring select page layout with your model in place of the ring, your description text, no sizes, no Photos/Ring option and no Custom link, no collection page. Models are shown enlarged (6 px per mm, about 520 px wide), load front on facing the viewer (they reset to front on when you switch), can be dragged to rotate, and switching between them fades like the rings. The right-hand list has two entries:
-- **Ring 1** `#c-isidore`: the tea set with the three rings, `assets/isidore-1.glb` (269,909 triangles, 1.33 MB)
-- **Ring 2** `#c-isidore-2`: the fruit tray on two interlocked rings, `assets/isidore-2.glb` (382,638 triangles, 2.22 MB)
+- **Ring 1** `#c-isidore`: the tea set with the three rings, `assets/isidore-1.glb` (364,157 triangles, 2.08 MB)
+- **Ring 2** `#c-isidore-2`: the fruit tray on two interlocked rings, `assets/isidore-2.glb` (428,938 triangles, 2.92 MB)
 
-Only the low poly versions are kept (41% / 42% fewer triangles than the originals, indistinguishable at the size shown).
+Only the low poly versions are kept: simplified to 269,909 and 382,638 triangles (41% / 42% fewer than your 455,429 and 655,358, indistinguishable at the size shown); the ambient occlusion (below) then splits the long edges, which brings them to the counts above.
 
 Direct links (the same two pages on each site):
 - Root: https://cataphracttt.github.io/J.J-ISIDORE/johnandjane.html#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/johnandjane.html#c-isidore-2)
@@ -54,6 +54,7 @@ How they are made (details and the scripts in `tools/isidore/`):
 - Silver is the GLB's own material (base colour .8, metallic 1, roughness .2) on every part. Files are meshopt compressed (`gltfpack -cc`, 16-bit positions, 12-bit normals). `app.js` switches on the viewer's meshopt decoder (`meshoptDecoderLocation`, set to an empty `data:` script).
 - Lighting is your Blender HDRI (`assets/studio-isidore.hdr`, rolled to match your render, plus a very dim ground bounce) with AgX tone mapping at exposure 24, set by `app.js` for the Isidore pages only (`LOOK` / `setLook`); John's rings keep `studio-neutral.hdr` with neutral tone mapping at exposure 32.
 - Low poly: each part of the model is simplified on its own with an error budget of 0.013 to 0.03 mm (the rings of the fruit model are left alone), so the surface moves by at most 0.05 mm.
+- Ambient occlusion: baked per vertex with Blender Cycles and stored as vertex colours (the models have no UV layout or textures), at 8 mm and strength .6, the settings that reproduce the AO map on John's ring 1 (a bake of that ring correlates .91 with your map). It darkens the reflections where surfaces nearly touch: under the saucer and the pots, in the handles, between the braids of the tray rim, where the rings meet the tray. The picture changes by 4 (ring 1) and 5 (ring 2) grey levels on average over the model; the strength is a single number if you want it stronger or weaker (`tools/isidore/README.md`, which also has the measurements and the scripts).
 
 ## Rings (both mains)
 - Ring 1 `ring.glb`, ring 2 `brain.glb`, ring 3 `bone.glb`, ring 4 `orchid-big.glb`, ring 5 `orchid-small.glb`. The four new models are your files with the vertices shifted so the finger hole sits on the rotation pivot, plus one invisible degenerate triangle that keeps the bounding box centred (model-viewer pivots on it). Model units are treated as mm, same as ring 1.
