@@ -8,19 +8,21 @@ Look book Website
 
 **Live site, v4 (new layout, artboard typography):** https://cataphracttt.github.io/J.J-ISIDORE/v4/
 
-**Direct links to the three home pages** (each site has its own set):
-- John: https://cataphracttt.github.io/J.J-ISIDORE/john.html, v2 https://cataphracttt.github.io/J.J-ISIDORE/v2/john.html, v4 https://cataphracttt.github.io/J.J-ISIDORE/v4/john.html
-- Jane: https://cataphracttt.github.io/J.J-ISIDORE/jane.html, v2 https://cataphracttt.github.io/J.J-ISIDORE/v2/jane.html, v4 https://cataphracttt.github.io/J.J-ISIDORE/v4/jane.html
-- John & Jane: https://cataphracttt.github.io/J.J-ISIDORE/johnandjane.html, v2 https://cataphracttt.github.io/J.J-ISIDORE/v2/johnandjane.html, v4 https://cataphracttt.github.io/J.J-ISIDORE/v4/johnandjane.html
+**Direct links to the three menus** (each site has its own set):
+- John: https://cataphracttt.github.io/J.J-ISIDORE/#c-menu, v2 https://cataphracttt.github.io/J.J-ISIDORE/v2/#c-menu, v4 https://cataphracttt.github.io/J.J-ISIDORE/v4/#c-menu
+- Jane: https://cataphracttt.github.io/J.J-ISIDORE/#c-menu-jane, v2 https://cataphracttt.github.io/J.J-ISIDORE/v2/#c-menu-jane, v4 https://cataphracttt.github.io/J.J-ISIDORE/v4/#c-menu-jane
+- John & Jane: https://cataphracttt.github.io/J.J-ISIDORE/#c-menu-isi, v2 https://cataphracttt.github.io/J.J-ISIDORE/v2/#c-menu-isi, v4 https://cataphracttt.github.io/J.J-ISIDORE/v4/#c-menu-isi
+
+(The old addresses `john.html`, `jane.html` and `johnandjane.html`, with or without a `#...` after them, still work: they forward to the same place on `index.html`.)
 
 ## File layout
-Each site (the root, `v2/` and `v4/`) is now split into separate files instead of one big `index.html`:
-- `index.html`: the interlocking-rings intro. Clicking John, Jane or Isidore opens the matching page below.
-- `john.html`, `jane.html`, `johnandjane.html`: the John, Jane and John & Jane menu pages (the old `#c-menu`, `#c-menu-jane`, `#c-menu-isi` views, one menu each). The old hash links still work: opening `index.html#c-menu-jane` forwards to `jane.html`.
+Each site (the root, `v2/` and `v4/`) has one page, `index.html`, plus the shared `style.css`, `app.js` and `frames.js`:
+- `index.html`: everything the site shows. The interlocking-rings intro is the home page; clicking John, Jane or Isidore zooms in on the same page (no page load, so no flash of fonts or of the zoomed frame) and shows that name's menu (`#c-menu`, `#c-menu-jane`, `#c-menu-isi`, one menu each). The address stays on the home page with that hash, and zooming back out leaves it on the home page with `#c`. If the animation frames are not decoded yet when someone lands straight on a menu link, the home page shows first and the zoom plays as soon as they are.
+- `john.html`, `jane.html`, `johnandjane.html`: tiny pages that only forward old links to `index.html#c-menu`, `#c-menu-jane` and `#c-menu-isi` (a `#...` after the file name is kept, so `johnandjane.html#c-isidore` goes to `index.html#c-isidore`). They can be deleted when no old link is in use any more.
 - `style.css`: all styles (the fonts and the home page backgrounds are embedded in it).
 - `app.js`: all page logic (routing, scenes, collection scroll, rings, Interlocked, v4 toggle).
 - `frames.js`: the 3 MB of embedded intro animation frames, kept apart so it can be cached.
-- Version stamps: the three shared files are linked as `style.css?v=…`, `frames.js?v=…` and `app.js?v=…` in all 12 html pages. The code is a short hash of the file's content, so a changed file has a new address and a browser never mixes a new page with an old script (GitHub Pages lets browsers reuse a file for 10 minutes, so right after a push a visitor could otherwise get the two out of step). After changing `style.css`, `frames.js` or `app.js` run `python3 tools/stamp.py`; before committing, `python3 tools/stamp.py --check` says whether any stamp is out of date. The models, lighting and photos are not stamped.
+- Version stamps: the three shared files are linked in each site's `index.html` as `style.css?v=…`, `frames.js?v=…` and `app.js?v=…` in the three `index.html` pages. The code is a short hash of the file's content, so a changed file has a new address and a browser never mixes a new page with an old script (GitHub Pages lets browsers reuse a file for 10 minutes, so right after a push a visitor could otherwise get the two out of step). After changing `style.css`, `frames.js` or `app.js` run `python3 tools/stamp.py`; before committing, `python3 tools/stamp.py --check` says whether any stamp is out of date. The models, lighting and photos are not stamped.
 - `assets/`: models (`ring.glb` … `orchid-small.glb` for John's rings, `isidore-*.glb` for the Isidore pages), the two lighting HDRIs, photos and intro frames. `tools/isidore/` holds the scripts that build the Isidore models and lighting (see its README).
 The shared pages (collection, rings, Interlocked, About) are written once in `style.css` / `app.js`; their markup is present in every html file so the menus and top bar work from any of them. `v4/` is no longer generated from `v2/`; edit its files directly.
 
@@ -36,16 +38,16 @@ Clone of the main site with the new layout: Helvetica Neue LT Pro Light 16px at 
 - Ring and Interlocked pages follow the new artboard (sizes without a heading, rings list on the left, photos anchored at x 439 under the header).
 
 ## Isidore collection (`#c-isidore`, `#c-isidore-2`, all three sites)
-The "Collection No. 1" link on the John & Jane page (`johnandjane.html`) opens `#c-isidore`: the ring select page layout with your model in place of the ring, your description text, no sizes, no Photos/Ring option and no Custom link, no collection page. Models are shown enlarged (6 px per mm, about 520 px wide), load front on facing the viewer (they reset to front on when you switch), can be dragged to rotate, and switching between them fades like the rings. The right-hand list has two entries:
+The "Collection No. 1" link in the John & Jane menu (`#c-menu-isi`) opens `#c-isidore`: the ring select page layout with your model in place of the ring, your description text, no sizes, no Photos/Ring option and no Custom link, no collection page. Models are shown enlarged (6 px per mm, about 520 px wide), load front on facing the viewer (they reset to front on when you switch), can be dragged to rotate, and switching between them fades like the rings. The right-hand list has two entries:
 - **Ring 1** `#c-isidore`: the tea set with the three rings, `assets/isidore-1.glb` (364,157 triangles, 2.08 MB)
 - **Ring 2** `#c-isidore-2`: the fruit tray on two interlocked rings, `assets/isidore-2.glb` (428,938 triangles, 2.92 MB)
 
 Only the low poly versions are kept: simplified to 269,909 and 382,638 triangles (41% / 42% fewer than your 455,429 and 655,358, indistinguishable at the size shown); the ambient occlusion (below) then splits the long edges, which brings them to the counts above.
 
 Direct links (the same two pages on each site):
-- Root: https://cataphracttt.github.io/J.J-ISIDORE/johnandjane.html#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/johnandjane.html#c-isidore-2)
-- v2: https://cataphracttt.github.io/J.J-ISIDORE/v2/johnandjane.html#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/v2/johnandjane.html#c-isidore-2)
-- v4: https://cataphracttt.github.io/J.J-ISIDORE/v4/johnandjane.html#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/v4/johnandjane.html#c-isidore-2)
+- Root: https://cataphracttt.github.io/J.J-ISIDORE/#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/#c-isidore-2)
+- v2: https://cataphracttt.github.io/J.J-ISIDORE/v2/#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/v2/#c-isidore-2)
+- v4: https://cataphracttt.github.io/J.J-ISIDORE/v4/#c-isidore , [Ring 2](https://cataphracttt.github.io/J.J-ISIDORE/v4/#c-isidore-2)
 
 Loading: the 3D viewer, its lighting and every model load only when a ring or Isidore page is opened (the Collection page also starts John's ring 1 quietly, see below); nothing 3D is requested while you are on the home page or the menus (retries, cancelling and the click handling are described under Rings, "How the ring models load").
 
@@ -59,7 +61,7 @@ How they are made (details and the scripts in `tools/isidore/`):
 ## Rings (both mains)
 - Ring 1 `ring.glb`, ring 2 `brain.glb`, ring 3 `bone.glb`, ring 4 `orchid-big.glb`, ring 5 `orchid-small.glb`. The four new models are your files with the vertices shifted so the finger hole sits on the rotation pivot, plus one invisible degenerate triangle that keeps the bounding box centred (model-viewer pivots on it). Model units are treated as mm, same as ring 1.
 - Switching rings fades the current ring out (0.4s), swaps the model, then fades the new one in (0.9s), so there is no snap between rings (original, v2 and v4).
-- Direct links to the ring pages: https://cataphracttt.github.io/J.J-ISIDORE/john.html#c-ring-1 (`#c-ring-2` to `#c-ring-5` for the others), v2 https://cataphracttt.github.io/J.J-ISIDORE/v2/john.html#c-ring-1, v4 https://cataphracttt.github.io/J.J-ISIDORE/v4/john.html#c-ring-1
+- Direct links to the ring pages: https://cataphracttt.github.io/J.J-ISIDORE/#c-ring-1 (`#c-ring-2` to `#c-ring-5` for the others), v2 https://cataphracttt.github.io/J.J-ISIDORE/v2/#c-ring-1, v4 https://cataphracttt.github.io/J.J-ISIDORE/v4/#c-ring-1
 
 ### How the ring models load (all three sites, same code in each `app.js`)
 Nothing 3D is requested on the home page or the menus. When the Collection page (`#c-collection`) has been open for 0.8 s, the page quietly fetches the viewer script (0.3 MB gzipped), the lighting (`studio-neutral.hdr`, 1.8 MB) and ring 1 (4.9 MB); it skips this if another download is already running, so it never disturbs a ring the visitor has asked for. Ring 1 then appears about half a second after it is clicked (about 3.7 s at 25 Mbps without the preload). On a direct link to a ring page, and on the Isidore pages, the viewer, lighting and that page's model load when the page opens; every other ring is downloaded when it is first clicked. File sizes and the time they need at 25 Mbps: ring 1 `ring.glb` 4.9 MB (about 2 s), ring 2 `brain.glb` 9.8 MB (3 s), ring 3 `bone.glb` 19.1 MB (6 s), ring 4 `orchid-big.glb` 37.7 MB (12 s), ring 5 `orchid-small.glb` 29.4 MB (10 s); Isidore ring 1 1.3 MB, ring 2 2.2 MB.

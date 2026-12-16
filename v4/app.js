@@ -13,10 +13,10 @@ function parse(h){
   if(h==="a"||h==="c"||h==="blank")return{v:h,k:h};return{v:"c",k:"c"}}
 let cur={v:"a"},readyT=0,uT=0,zT=0,prevK="a",lastX=null,lastY=null;
 addEventListener("pointermove",e=>{lastX=e.clientX;lastY=e.clientY},{passive:true});
-const PAGE={"c-menu":"john.html","c-menu-jane":"jane.html","c-menu-isi":"johnandjane.html"},NAVID={"c-menu":"mn-j","c-menu-jane":"mn-ja","c-menu-isi":"mn-i"},START=document.body.dataset.start||"c";
-function route(){const h=(location.hash||"#"+START).slice(1);
-  /* a menu state that belongs to another page (e.g. #c-menu-jane opened in index.html) is sent to that page */
-  if(PAGE[h]&&!document.getElementById(NAVID[h])){location.replace(PAGE[h]+"#"+h);return}
+const NAVID={"c-menu":"mn-j","c-menu-jane":"mn-ja","c-menu-isi":"mn-i"};
+function route(){let h=(location.hash||"#c").slice(1);
+  /* the zoom needs the animation frames: a visitor who lands straight on a menu (#c-menu...) sees the home page until they are decoded, then the zoom plays */
+  if(NAVID[h]&&!scenes.c.ready()){const w=h;scenes.c.when(()=>{if((location.hash||"#c").slice(1)===w)route()});h="c"}
   const p=parse(h);cur=p;
   for(const n in views)views[n].classList.toggle("on",n===p.v);
   closeDD();clearTimeout(readyT);const mnId={"c-menu":"mn-j","c-menu-jane":"mn-ja","c-menu-isi":"mn-i"}[p.k];document.querySelectorAll(".mn").forEach(m=>{m.classList.remove("ready");m.classList.toggle("on",m.id===mnId)});if(mnId)readyT=setTimeout(()=>document.getElementById(mnId).classList.add("ready"),1400);
@@ -37,7 +37,7 @@ const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,ieo=y=>y<.5?Math.cbrt(y/4):1-Ma
 const scenes={};
 function scene(pre,frames){
   const $=n=>document.getElementById(pre+n),stage=$("stage"),ctx=$("cv").getContext("2d"),john=$("john"),jane=$("jane"),isi=$("isi");
-  let imgs=[],N=0,target=0,p=0,last=0,raf=0,ready=false,cur=-1,started=false,pinned=null;
+  let imgs=[],N=0,target=0,p=0,last=0,raf=0,ready=false,cur=-1,started=false,pinned=null,readyP=null;
   function draw(){if(!ready)return;const i=Math.min(N-1,Math.max(0,Math.round(p*(N-1))));if(i!==cur){cur=i;ctx.drawImage(imgs[i],0,0,1920,1080)}
     const x=ieo(p),t=Math.min(1,x/.63),o=1-(.5*t+.5*ss(0,1,t)),io=ss(.8,1,p);
     const hid=p>=.2;john.style.opacity=jane.style.opacity=hid?0:o;isi.style.opacity=io;
@@ -50,8 +50,8 @@ function scene(pre,frames){
     /* start zone: vertical oval inside the John/Jane gap; full overlap near the centre */
     target=eio(Math.min(1,Math.max(0,(1-Math.hypot(dx,dy))/.45)));kick()}
   function load(){if(started)return;started=true;imgs=frames().map(s=>{const i=new Image();i.src=/^(\.\.\/)?assets\//.test(s)?s:"data:image/webp;base64,"+s;return i});N=imgs.length;
-    Promise.all(imgs.map(i=>i.decode().catch(()=>{}))).then(()=>{ready=true;cur=-1;draw()})}
-  return{load,kick,aim,rest(){if(pinned===null){target=0;kick()}},pin(v){pinned=v;target=v;kick()},unpin(x,y){if(pinned!==null){pinned=null;if(x!=null)aim(x,y);else{target=0;kick()}}},img(i){return imgs[i<0?N+i:i]}}}
+    readyP=Promise.all(imgs.map(i=>i.decode().catch(()=>{}))).then(()=>{ready=true;cur=-1;draw()})}
+  return{load,kick,aim,ready:()=>ready,when(f){load();readyP.then(f)},rest(){if(pinned===null){target=0;kick()}},pin(v){pinned=v;target=v;kick()},unpin(x,y){if(pinned!==null){pinned=null;if(x!=null)aim(x,y);else{target=0;kick()}}},img(i){return imgs[i<0?N+i:i]}}}
 scenes.a=scene("",()=>FRAMES);
 scenes.c=scene("c-",()=>Array.from({length:53},(_,i)=>"../assets/frames-c/"+String(i+1).padStart(3,"0")+".webp"));
 const act=f=>{const s=scenes[body.dataset.v];s&&f(s)};

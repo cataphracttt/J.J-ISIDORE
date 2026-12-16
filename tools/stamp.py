@@ -5,14 +5,14 @@ GitHub Pages lets a browser reuse a file for 10 minutes without asking. Right af
 with an old app.js (or the other way round) and the page can break. With a stamp in the link (app.js?v=1a2b3c4d) a changed file always has a
 new address, so the page and its script always match; unchanged files keep their old address and stay cached.
 
-    python3 tools/stamp.py            rewrite the links in all 12 html pages (run it after changing style.css, frames.js or app.js)
+    python3 tools/stamp.py            rewrite the links in the three index.html pages (run it after changing style.css, frames.js or app.js)
     python3 tools/stamp.py --check    change nothing; exit 1 if a link is out of date (run before every commit)
 """
 import hashlib, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITES = ["", "v2", "v4"]
-PAGES = ["index.html", "john.html", "jane.html", "johnandjane.html"]
+PAGES = ["index.html"]
 FILES = ["style.css", "frames.js", "app.js"]
 
 
