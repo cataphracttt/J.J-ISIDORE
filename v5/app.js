@@ -336,7 +336,7 @@ document.getElementById("v-c").addEventListener("click",e=>{const k=body.dataset
 /* ===== prices: "Inquire to order" opens an e-mail about the piece ===== */
 function setInq(view,what){view.querySelectorAll(".inq").forEach(a=>a.setAttribute("href","mailto:J.J@Isidore.com?subject="+encodeURIComponent("Inquiry: "+what)))}
 /* ===== Jane's collection: the photo, its price, and all her photos as a stack (Photos) ===== */
-const vjane=document.getElementById("v-jane"),JPH=[["jane-1",1280,847],["jane-2",1280,847],["jane-3",1280,847],["jane-4",1280,847],["jane-5",1280,847]];let janeStack=null;
+const vjane=document.getElementById("v-jane"),JPH=[["jane-1",1280,848],["jane-2",1280,848],["jane-3",1280,848],["jane-4",1280,848],["jane-5",1280,848]];let janeStack=null;
 function enterJane(p){vjane.classList.toggle("ph",p.ph);const t=document.getElementById("tg-j");t.classList.toggle("on",p.ph);t.onclick=()=>{location.hash=p.ph?"c-jane":"c-jane-photos"};
   setInq(vjane,"Jane, Collection No. 1");
   if(!janeStack)janeStack=makeStack(document.getElementById("pst-jane"),JPH,null);activeStack=p.ph?janeStack:null;if(p.ph)janeStack.reset()}

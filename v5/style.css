@@ -107,7 +107,7 @@ button.tg{font-size:calc(14*var(--p));letter-spacing:0}
 #v-col .rl a{pointer-events:auto}
 
 /* ===== Jane: the photo, price and the photo stack ===== */
-#jane-hero{position:absolute;left:50%;top:50%;width:calc(1280*var(--p));height:calc(847*var(--p));transform:translate(-50%,-50%);display:block;transition:opacity .6s ease;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#jane-hero{position:absolute;left:50%;top:50%;width:calc(1280*var(--p));height:calc(848*var(--p));transform:translate(-50%,-50%);display:block;transition:opacity .6s ease;user-select:none;-webkit-user-drag:none;pointer-events:none}
 #v-jane.ph #jane-hero{opacity:0}
 
 /* ===== about ===== */

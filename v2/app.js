@@ -1,4 +1,4 @@
-const body=document.body,views={a:v("v-a"),c:v("v-c"),col:v("v-col"),cr:v("v-cr"),about:v("v-about"),il:v("v-il"),blank:v("v-blank")};
+const body=document.body,views={a:v("v-a"),c:v("v-c"),col:v("v-col"),cr:v("v-cr"),about:v("v-about"),il:v("v-il"),jane:v("v-jane"),blank:v("v-blank")};
 function v(id){return document.getElementById(id)}
 function parse(h){
   if(h==="c-menu"||h==="c-menu-jane"||h==="c-menu-isi")return{v:"c",k:h};
@@ -6,6 +6,7 @@ function parse(h){
   if(h==="c-interlocked"||h==="c-interlocked-photos")return{v:"il",k:h,ph:h.endsWith("photos")};
   if(h==="c-collection"||h==="c-collection-b"||h==="c-collection-c")return{v:"col",k:h,b:true,c:true};
   const mi=/^c-isidore(-2)?$/.exec(h);if(mi)return{v:"cr",k:h,n:mi[1]?7:6,ph:false,iso:true}; /* Isidore collection, the ring page layout: 6 Ring 1 (tea set), 7 Ring 2 (fruit tray) */
+  const mj=/^c-jane(-photos)?$/.exec(h);if(mj)return{v:"jane",k:h,ph:!!mj[1]}; /* Jane's collection: the photograph, or her photographs as a stack */
   const m=/^c-ring(?:-([1-5]))?(-photos)?$/.exec(h);if(m)return{v:"cr",k:h,n:+(m[1]||1),ph:!!m[2]};
   if(h==="a"||h==="c"||h==="blank")return{v:h,k:h};return{v:"c",k:"c"}}
 let cur={v:"a"},readyT=0,uT=0,zT=0,prevK="a",lastX=null,lastY=null;
@@ -17,7 +18,7 @@ function route(){let h=(location.hash||"#c").slice(1);
   const p=parse(h);cur=p;
   for(const n in views)views[n].classList.toggle("on",n===p.v);
   closeDD();clearTimeout(readyT);const mnId={"c-menu":"mn-j","c-menu-jane":"mn-ja","c-menu-isi":"mn-i"}[p.k];document.querySelectorAll(".mn").forEach(m=>{m.classList.remove("ready","cu-open");m.classList.toggle("on",m.id===mnId)});if(mnId)readyT=setTimeout(()=>document.getElementById(mnId).classList.add("ready"),1400);
-  body.dataset.v=p.k;
+  body.dataset.v=p.k;setCol(p.iso?"#c-isidore":p.v==="jane"?"#c-jane":"#c-collection");
   const s=scenes[p.v];if(s){s.load();s.kick()}
   clearTimeout(uT);clearTimeout(zT);const wasZoom=/^c-menu/.test(prevK);prevK=p.k;
   body.classList.toggle("zout",wasZoom&&p.k==="c");if(wasZoom&&p.k==="c")zT=setTimeout(()=>body.classList.remove("zout"),1000);
@@ -25,7 +26,7 @@ function route(){let h=(location.hash||"#c").slice(1);
   if(mnId){scenes.c.load();scenes.c.pin(p.k==="c-menu-isi"?1:0);prepMask(p.k)}
   else if(wasZoom&&p.k==="c")uT=setTimeout(()=>scenes.c.unpin(lastX,lastY),900);
   else scenes.c.unpin(lastX,lastY);
-  if(p.v==="col"){enterCol(p);ringPreload()}if(p.v==="il")enterIL(p);else if(p.v==="cr")enterRing(p);else leaveRing()}
+  if(p.v==="col"){enterCol(p);ringPreload()}if(p.v==="il")enterIL(p);else if(p.v==="cr")enterRing(p);else if(p.v==="jane")enterJane(p);else leaveRing()}
 addEventListener("hashchange",route);
 /* zoomed menus: Custom opens the pages under it (for now Interlocked), a second click closes it again */
 document.querySelectorAll(".mn .cu").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();a.setAttribute("aria-expanded",a.parentNode.classList.toggle("cu-open"))}));
@@ -289,6 +290,7 @@ window.ilSilver=ilSilver;
 document.querySelectorAll("#il-rl a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();vil.dataset.part=a.dataset.p;document.querySelectorAll("#il-rl a").forEach(x=>x.classList.toggle("on",x===a));ilShow(a.dataset.p)}));
 /* header dropdowns: open on hover, toggle on click */
 const MENUS={h1:["c1",[["Collection No. 1","#c-collection"]]],h2:["c2",[["Interlocked","#c-interlocked"]]]};
+function setCol(h){document.querySelectorAll(".cdd.c1 a").forEach(a=>a.setAttribute("href",h))} /* Collections: the collection of the person whose pages these are */
 function closeDD(){document.querySelectorAll(".cdd").forEach(d=>d._reset&&d._reset())}
 document.querySelectorAll(".hd").forEach(h=>{for(const k in MENUS){const a=h.querySelector("."+k),d=document.createElement("div");d.className="cdd "+MENUS[k][0];
   MENUS[k][1].forEach(([n,href])=>{const l=document.createElement("a");l.textContent=n;l.href=href;d.appendChild(l)});h.appendChild(d);
@@ -320,8 +322,14 @@ document.getElementById("v-c").addEventListener("click",e=>{const k=body.dataset
   else{const m=masks[k];if(!m)return;const fx=(sx-z.x)/z.S,fy=(sy-z.y)/z.S;
     out=fx<0||fy<0||fx>=1920||fy>=1080||m[Math.min(MH-1,(fy/1080*MH)|0)*MW+Math.min(MW-1,(fx/1920*MW)|0)]===1}
   if(out)location.hash="c"});
+/* ===== Jane's collection: the photograph with its price, and all her photographs as a stack (Photos) ===== */
+function setInq(view,what){view.querySelectorAll(".inq").forEach(a=>a.setAttribute("href","mailto:J.J@Isidore.com?subject="+encodeURIComponent("Inquiry: "+what)))}
+const vjane=document.getElementById("v-jane"),JPH=[["jane-1",1240,822],["jane-2",1240,822],["jane-3",1240,822],["jane-4",1240,822],["jane-5",1240,822]];let janeStack=null;
+function enterJane(p){vjane.classList.toggle("ph",p.ph);const t=document.getElementById("tg-j");t.classList.toggle("on",p.ph);t.onclick=()=>{location.hash=p.ph?"c-jane":"c-jane-photos"};
+  setInq(vjane,"Jane, Collection No. 1");
+  if(!janeStack)janeStack=makeStack(document.getElementById("pst-jane"),JPH,null);activeStack=p.ph?janeStack:null;if(p.ph)janeStack.reset()}
 /* warm caches */
-setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>PH.concat(ILPH).forEach(e=>{new Image().src="../assets/photos/"+e[0]+".webp"})),5000);
+setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>PH.concat(ILPH,JPH).forEach(e=>{new Image().src="../assets/photos/"+e[0]+".webp"})),5000);
 route();
 setTimeout(()=>scenes.c.load(),1800);
 /* the 3D viewer, its lighting and the models load only when a ring page is opened */

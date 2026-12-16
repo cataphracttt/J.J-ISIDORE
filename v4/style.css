@@ -10,7 +10,7 @@ a{color:inherit;text-decoration:none}
 .view.on{opacity:1;visibility:visible;transition:opacity .8s ease}
 #v-a{background:#fff;color:#161616}
 #v-blank{background:#fff}
-#v-cr,#v-il{background:#fff}
+#v-cr,#v-il,#v-jane{background:#fff}
 #rv,.ilm{background:transparent;--poster-color:transparent;opacity:0;transition:opacity 1.6s ease;outline:none;cursor:grab;-webkit-tap-highlight-color:transparent}
 #rv.on,.ilm.on{opacity:1}#rv:active,.ilm:active{cursor:grabbing}#rv:focus,#rv:focus-visible,.ilm:focus,.ilm:focus-visible{outline:none}
 .stage{position:absolute;left:50%;top:50%;width:min(100vw,177.78vh);aspect-ratio:16/9;transform:translate(-50%,-50%);container-type:size}
@@ -140,3 +140,10 @@ html.sw-fade #sw:focus-within,html.sw-fade #sw3:focus-within{opacity:1;pointer-e
 body[data-v^=c-isidore] #v-cr .hd .h2{display:none} /* no Custom link on the Isidore pages */
 body[data-v^=c-isidore] #v-cr .rl a[href^="#c-isidore"],body[data-v^=c-isidore] #v-cr .txt b.iso{display:block}
 body[data-v^=c-isidore] #v-cr .rl a:not([href^="#c-isidore"]),body[data-v^=c-isidore] #v-cr .sz,body[data-v^=c-isidore] #v-cr .szl,body[data-v^=c-isidore] #v-cr #tg,body[data-v^=c-isidore] #v-cr .txt b:not(.iso):not(:first-child){display:none}
+/* Jane's collection */
+#v-jane .pst { opacity:0;transition:opacity .6s ease }
+#v-jane.ph .pst { opacity:1 }
+#jane-hero { position:absolute;left:50%;top:50%;width:calc(1280*var(--p));height:calc(848*var(--p));transform:translate(-50%,-50%);display:block;transition:opacity .6s ease;user-select:none;-webkit-user-drag:none;pointer-events:none }
+#v-jane.ph #jane-hero { opacity:0 }
+#v-jane .hd,#v-jane .txt,#v-jane #tgj { z-index:3 }
+#v-jane #tgj,#v-jane .txt { pointer-events:auto }
