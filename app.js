@@ -1,4 +1,4 @@
-const body=document.body,views={a:v("v-a"),b:v("v-b"),c:v("v-c"),col:v("v-col"),cr:v("v-cr"),about:v("v-about"),il:v("v-il"),blank:v("v-blank")};
+const body=document.body,views={a:v("v-a"),c:v("v-c"),col:v("v-col"),cr:v("v-cr"),about:v("v-about"),il:v("v-il"),blank:v("v-blank")};
 function v(id){return document.getElementById(id)}
 function parse(h){
   if(h==="c-menu"||h==="c-menu-jane"||h==="c-menu-isi")return{v:"c",k:h};
@@ -7,7 +7,7 @@ function parse(h){
   if(h==="c-collection")return{v:"col",k:h};
   const mi=/^c-isidore(-2)?$/.exec(h);if(mi)return{v:"cr",k:h,n:mi[1]?7:6,ph:false,iso:true}; /* Isidore collection, the ring page layout: 6 Ring 1 (tea set), 7 Ring 2 (fruit tray) */
   const m=/^c-ring(?:-([1-5]))?(-photos)?$/.exec(h);if(m)return{v:"cr",k:h,n:+(m[1]||1),ph:!!m[2]};
-  if(h==="a"||h==="b"||h==="c"||h==="blank")return{v:h,k:h};return{v:"c",k:"c"}}
+  if(h==="a"||h==="c"||h==="blank")return{v:h,k:h};return{v:"c",k:"c"}}
 let cur={v:"a"},readyT=0,uT=0,zT=0,prevK="a",lastX=null,lastY=null;
 addEventListener("pointermove",e=>{lastX=e.clientX;lastY=e.clientY},{passive:true});
 const PAGE={"c-menu":"john.html","c-menu-jane":"jane.html","c-menu-isi":"johnandjane.html"},NAVID={"c-menu":"mn-j","c-menu-jane":"mn-ja","c-menu-isi":"mn-i"},START=document.body.dataset.start||"c";
@@ -17,7 +17,7 @@ function route(){const h=(location.hash||"#"+START).slice(1);
   const p=parse(h);cur=p;
   for(const n in views)views[n].classList.toggle("on",n===p.v);
   closeDD();clearTimeout(readyT);const mnId={"c-menu":"mn-j","c-menu-jane":"mn-ja","c-menu-isi":"mn-i"}[p.k];document.querySelectorAll(".mn").forEach(m=>{m.classList.remove("ready");m.classList.toggle("on",m.id===mnId)});if(mnId)readyT=setTimeout(()=>document.getElementById(mnId).classList.add("ready"),1400);
-  body.dataset.v=p.k;document.getElementById("coll").classList.remove("open");
+  body.dataset.v=p.k;
   const s=scenes[p.v];if(s){s.load();s.kick()}
   clearTimeout(uT);clearTimeout(zT);const wasZoom=/^c-menu/.test(prevK);prevK=p.k;
   body.classList.toggle("zout",wasZoom&&p.k==="c");if(wasZoom&&p.k==="c")zT=setTimeout(()=>body.classList.remove("zout"),1000);
@@ -27,7 +27,6 @@ function route(){const h=(location.hash||"#"+START).slice(1);
   else scenes.c.unpin(lastX,lastY);
   if(p.v==="col"){enterCol();ringPreload()}if(p.v==="il")enterIL(p);else if(p.v==="cr")enterRing(p);else leaveRing()}
 addEventListener("hashchange",route);
-document.getElementById("coll").firstElementChild.addEventListener("click",e=>{if(matchMedia("(hover:none)").matches){const c=e.currentTarget.parentNode;if(!c.classList.contains("open")){e.preventDefault();c.classList.add("open")}}});
 
 /* ring scenes: proximity-scrubbed stills (shared by pages A and C) */
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -273,18 +272,18 @@ document.querySelectorAll(".hd").forEach(h=>{for(const k in MENUS){const a=h.que
   a.setAttribute("href","#");a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(d.classList.contains("open")){pin=false;sup=true}else{document.querySelectorAll(".cdd").forEach(o=>{if(o!==d&&o._reset)o._reset()});pin=true}show()});
   d._reset=()=>{hov=pin=sup=false;clearTimeout(t);show()}}});
 document.addEventListener("click",closeDD);addEventListener("keydown",e=>{if(e.key==="Escape")closeDD()});
-/* zoomed homepages: click on empty space outside the rings zooms back out */
+/* zoomed homepages: a click anywhere except inside the ring that holds the menu (the ring itself and the space outside it) zooms back out */
 const ZOOM={"c-menu":{S:1.773,x:-357.1,y:-419.9,m:0,seed:[473,556],cov:["r",1092]},"c-menu-jane":{S:1.866,x:-1208.3,y:-469.4,m:0,seed:[1420,554],cov:["l",828]},"c-menu-isi":{S:2.4658,x:-1406.66,y:-812.54,m:-1,seed:[963,561]}};
 const MW=480,MH=270,masks={};
 function prepMask(k){const z=ZOOM[k];if(!z||masks[k])return;scenes.c.load();
   const im=scenes.c.img(z.m);if(!im){setTimeout(()=>prepMask(k),300);return}
   const go=()=>{const c=document.createElement("canvas");c.width=MW;c.height=MH;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,MW,MH);const d=x.getImageData(0,0,MW,MH).data;
-    /* exit area = every white pixel except the hole that holds the menu */
+    /* exit area = everything except the hole that holds the menu: the ring itself and the space outside it both zoom back out */
     const white=new Uint8Array(MW*MH),hole=new Uint8Array(MW*MH),st=[];for(let i=0;i<MW*MH;i++)white[i]=Math.min(d[i*4],d[i*4+1],d[i*4+2])>=238?1:0;
     const sd=Math.round(z.seed[1]/1080*MH)*MW+Math.round(z.seed[0]/1920*MW);if(white[sd]){hole[sd]=1;st.push(sd)}
     const push=i=>{if(white[i]&&!hole[i]){hole[i]=1;st.push(i)}};
     while(st.length){const i=st.pop(),x2=i%MW,y2=(i/MW)|0;if(x2>0)push(i-1);if(x2<MW-1)push(i+1);if(y2>0)push(i-MW);if(y2<MH-1)push(i+MW)}
-    const out=new Uint8Array(MW*MH);for(let i=0;i<MW*MH;i++)out[i]=white[i]&&!hole[i]?1:0;
+    const out=new Uint8Array(MW*MH);for(let i=0;i<MW*MH;i++)out[i]=hole[i]?0:1;
     masks[k]=out};
   im.complete&&im.naturalWidth?go():im.addEventListener("load",go,{once:true})}
 document.getElementById("v-c").addEventListener("click",e=>{const k=body.dataset.v,z=ZOOM[k];if(!z||e.target.closest("a"))return;
