@@ -1,15 +1,16 @@
-const body=document.body,views={a:v("v-a"),c:v("v-c"),col:v("v-col"),cr:v("v-cr"),about:v("v-about"),il:v("v-il"),jane:v("v-jane"),blank:v("v-blank")};
+const body=document.body,views={c:v("v-c"),col:v("v-col"),cr:v("v-cr"),about:v("v-about"),il:v("v-il"),jane:v("v-jane"),iso:v("v-iso"),blank:v("v-blank")};
 function v(id){return document.getElementById(id)}
 function parse(h){
   if(h==="c-menu"||h==="c-menu-jane"||h==="c-menu-isi")return{v:"c",k:h};
   if(h==="c-about")return{v:"about",k:h};
-  if(h==="c-interlocked"||h==="c-interlocked-photos")return{v:"il",k:h,ph:h.endsWith("photos")};
+  /* Interlocked: the still photograph (also #c-interlocked-photos), or the ring itself (#c-interlocked-preview) */
+  const mil=/^c-interlocked(-photos|-preview)?$/.exec(h);if(mil)return{v:"il",k:h,ph:mil[1]!=="-preview"};
   if(h==="c-collection")return{v:"col",k:h};
-  const mi=/^c-isidore(-2)?$/.exec(h);if(mi)return{v:"cr",k:h,n:mi[1]?7:6,ph:false,iso:true}; /* Isidore collection, the ring page layout: 6 Ring 1 (tea set), 7 Ring 2 (fruit tray) */
-  const mj=/^c-jane(-photos)?$/.exec(h);if(mj)return{v:"jane",k:h,ph:!!mj[1]}; /* Jane's collection: the photograph, or her photographs as a stack */
+  if(/^c-jane(-photos)?$/.test(h))return{v:"jane",k:h};
+  const mi=/^c-isidore(-2)?$/.exec(h);if(mi)return{v:"iso",k:h,n:mi[1]?7:6}; /* the still life collection: 6 Ring 1 (tea time), 7 Ring 2 (fruits) */
   const m=/^c-ring(?:-([1-5]))?(-photos)?$/.exec(h);if(m)return{v:"cr",k:h,n:+(m[1]||1),ph:!!m[2]};
-  if(h==="a"||h==="c"||h==="blank")return{v:h,k:h};return{v:"c",k:"c"}}
-let cur={v:"a"},readyT=0,uT=0,zT=0,prevK="a",lastX=null,lastY=null;
+  if(h==="c"||h==="blank")return{v:h,k:h};return{v:"c",k:"c"}}
+let cur={v:"c"},readyT=0,uT=0,zT=0,prevK="c",lastX=null,lastY=null;
 addEventListener("pointermove",e=>{lastX=e.clientX;lastY=e.clientY},{passive:true});
 const NAVID={"c-menu":"mn-j","c-menu-jane":"mn-ja","c-menu-isi":"mn-i"};
 function route(){let h=(location.hash||"#c").slice(1);
@@ -18,7 +19,7 @@ function route(){let h=(location.hash||"#c").slice(1);
   const p=parse(h);cur=p;
   for(const n in views)views[n].classList.toggle("on",n===p.v);
   closeDD();clearTimeout(readyT);const mnId={"c-menu":"mn-j","c-menu-jane":"mn-ja","c-menu-isi":"mn-i"}[p.k];document.querySelectorAll(".mn").forEach(m=>{m.classList.remove("ready","cu-open");m.classList.toggle("on",m.id===mnId)});if(mnId)readyT=setTimeout(()=>document.getElementById(mnId).classList.add("ready"),1400);
-  body.dataset.v=p.k;setCol(p.iso?"#c-isidore":p.v==="jane"?"#c-jane":"#c-collection");
+  body.dataset.v=p.k;
   const s=scenes[p.v];if(s){s.load();s.kick()}
   clearTimeout(uT);clearTimeout(zT);const wasZoom=/^c-menu/.test(prevK);prevK=p.k;
   body.classList.toggle("zout",wasZoom&&p.k==="c");if(wasZoom&&p.k==="c")zT=setTimeout(()=>body.classList.remove("zout"),1000);
@@ -26,7 +27,8 @@ function route(){let h=(location.hash||"#c").slice(1);
   if(mnId){scenes.c.load();scenes.c.pin(p.k==="c-menu-isi"?1:0);prepMask(p.k)}
   else if(wasZoom&&p.k==="c")uT=setTimeout(()=>scenes.c.unpin(lastX,lastY),900);
   else scenes.c.unpin(lastX,lastY);
-  if(p.v==="col"){enterCol();ringPreload()}if(p.v==="il")enterIL(p);else if(p.v==="cr")enterRing(p);else if(p.v==="jane")enterJane(p);else leaveRing()}
+  setCol(p.v==="iso"?"#c-isidore":p.v==="jane"?"#c-jane":"#c-collection");
+  if(p.v==="col"){enterCol(p);ringPreload()}if(p.v==="il")enterIL(p);else if(p.v==="cr")enterRing(p);else if(p.v==="jane")enterJane(p);else if(p.v==="iso")enterIso(p);else leaveRing()}
 addEventListener("hashchange",route);
 /* zoomed menus: Custom opens the pages under it (for now Interlocked), a second click closes it again */
 document.querySelectorAll(".mn .cu").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();a.setAttribute("aria-expanded",a.parentNode.classList.toggle("cu-open"))}));
@@ -49,10 +51,9 @@ function scene(pre,frames){
   function aim(x,y){if(pinned!==null)return;const r=stage.getBoundingClientRect(),dx=Math.abs(x-(r.left+r.width/2))/(r.width*.17),dy=Math.abs(y-(r.top+r.height/2))/(r.height*.42);
     /* start zone: vertical oval inside the John/Jane gap; full overlap near the centre */
     target=eio(Math.min(1,Math.max(0,(1-Math.hypot(dx,dy))/.45)));kick()}
-  function load(){if(started)return;started=true;imgs=frames().map(s=>{const i=new Image();i.src=/^assets\//.test(s)?s:"data:image/webp;base64,"+s;return i});N=imgs.length;
+  function load(){if(started)return;started=true;imgs=frames().map(s=>{const i=new Image();i.src=/^(\.\.\/)?assets\//.test(s)?s:"data:image/webp;base64,"+s;return i});N=imgs.length;
     readyP=Promise.all(imgs.map(i=>i.decode().catch(()=>{}))).then(()=>{ready=true;cur=-1;draw()})}
   return{load,kick,aim,ready:()=>ready,when(f){load();readyP.then(f)},rest(){if(pinned===null){target=0;kick()}},pin(v){pinned=v;target=v;kick()},unpin(x,y){if(pinned!==null){pinned=null;if(x!=null)aim(x,y);else{target=0;kick()}}},img(i){return imgs[i<0?N+i:i]}}}
-scenes.a=scene("",()=>FRAMES);
 scenes.c=scene("c-",()=>Array.from({length:53},(_,i)=>"assets/frames-c/"+String(i+1).padStart(3,"0")+".webp"));
 const act=f=>{const s=scenes[body.dataset.v];s&&f(s)};
 addEventListener("pointermove",e=>act(s=>s.aim(e.clientX,e.clientY)),{passive:true});
@@ -60,40 +61,55 @@ addEventListener("pointerdown",e=>act(s=>s.aim(e.clientX,e.clientY)),{passive:tr
 const rest=()=>Object.values(scenes).forEach(s=>s.rest());
 document.documentElement.addEventListener("pointerleave",rest);addEventListener("blur",rest);
 document.addEventListener("pointerup",e=>{if(e.pointerType==="touch")rest()});
-/* ===== photo stacks ===== */
-const PH=[["a1",509,764,[1,2,3]],["lips",622,830,[1,2,3]],["a10131",774,580,[1,2]],["p0002",575,862,[1,2,3]],["p0003",518,617,[2]],["p0008",691,461,[1,2,3]],["p0017",575,862,[1,2,3]],["p10017",529,792,[4,5]],["p0016",575,764,[4,5]]];
+/* ===== photographs: columns that scroll as one piece under the white bar (the text on the left stays put) ===== */
+/* name, natural width, natural height, rings that show it */
+const PH=[["a1",1333,2000,[1,2,3]],["lips",1500,2000,[1,2,3]],["a10131",2000,1500,[1,2]],["p0002",1333,2000,[1,2,3]],["p0003",1677,2000,[2]],["p0008",2000,1333,[1,2,3]],["p0017",1333,2000,[1,2,3]],["p10017",1333,2000,[4,5]],["p0016",1500,2000,[4,5]]];
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-/* per-layer fade: hold, slow start that accelerates, hold */
-const H0=.28*1.6,FW=.6,H1=.12*1.6,LAY=H0+FW+H1; /* hold before / fade / hold after, per layer (buffers +60%) */
-const fadeOp=q=>1-Math.pow(clamp((q-H0)/FW),2.4);
 let activeStack=null;
-function makeStack(root,list,onTop){
-  root.textContent="";const n=list.length;
-  const imgs=list.map((e,k)=>{const i=new Image();i.decoding="async";i.draggable=false;i.alt="";i.src="assets/photos/"+e[0]+".webp";
-    i.style.width=e[1]/19.2+"cqw";i.style.height=e[2]/19.2+"cqw";i.style.zIndex=n-k;root.appendChild(i);return i});
-  let pos=0,tgt=0,raf=0,last=0,top=-1;
-  function draw(){let t=n-1;for(let k=0;k<n;k++){const o=k===n-1?1:fadeOp(pos-k*LAY);imgs[k].style.opacity=o;imgs[k].style.visibility=o<.004?"hidden":"visible";if(o>=.5&&t===n-1&&k<n-1||(k===n-1&&t===n-1))t=Math.min(t,k)}
-    /* top = first layer still at least half visible */
-    let tt=n-1;for(let k=0;k<n-1;k++){if(fadeOp(pos-k*LAY)>=.5){tt=k;break}}
-    if(tt!==top){top=tt;onTop&&onTop(list[tt],tt)}}
-  function tick(now){const dt=clamp((now-last)/1000||.016,.001,.05);last=now;pos+=(tgt-pos)*(1-Math.exp(-dt*6));if(Math.abs(tgt-pos)<.0005)pos=tgt;draw();raf=pos===tgt?0:requestAnimationFrame(tick)}
+/* items: {src|url, x, y, w, h} in artboard pixels (1920 x 1080), y measured on the scrolled page. opt: zoom (a click enlarges a photograph), min / max (scroll range), start */
+function makeScroller(root,items,opt){
+  opt=opt||{};root.textContent="";if(root._off)root._off();
+  const stage=root.closest(".stage"),sc=document.createElement("div");sc.className="sc"+(opt.zoom?"":" nz");root.appendChild(sc);
+  let lo=opt.min||0,hi=Math.max(lo,opt.max||0),start=opt.start||0,s=start,t=start,raf=0,last=0,openK=-1;
+  const put=()=>{sc.style.transform="translate3d(0,calc(var(--p)*"+(-s).toFixed(3)+"),0)"};
+  const imgs=items.map((e,k)=>{const i=new Image();i.decoding="async";i.draggable=false;i.alt="";i.src=e.url||("assets/photos/"+e.src+".webp");
+    i.style.cssText="left:calc("+e.x.toFixed(2)+"*var(--p));top:calc("+e.y.toFixed(2)+"*var(--p));width:calc("+e.w.toFixed(2)+"*var(--p));height:calc("+e.h.toFixed(2)+"*var(--p))";
+    if(opt.zoom)i.addEventListener("click",ev=>{ev.stopPropagation();if(openK>=0)close();else grow(k)});sc.appendChild(i);return i});
+  function tick(now){const dt=clamp((now-last)/1000||.016,.001,.05);last=now;s+=(t-s)*(1-Math.exp(-dt*9));if(Math.abs(t-s)<.05)s=t;put();raf=s===t?0:requestAnimationFrame(tick)}
   const go=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
-  draw();
-  return{scroll(d){tgt=clamp(tgt+d,0,(n-1)*LAY);go()},reset(){pos=tgt=0;top=-1;draw()}};
-}
-addEventListener("wheel",e=>{if(!activeStack||((cur.v==="cr"||cur.v==="il")&&!document.getElementById(cur.v==="il"?"v-il":"v-cr").classList.contains("ph")))return;e.preventDefault();
-  const dy=e.deltaMode===1?e.deltaY*32:e.deltaY;activeStack.scroll(dy/820)},{passive:false});
-addEventListener("keydown",e=>{if(!activeStack)return;if(["ArrowDown","PageDown"," "].includes(e.key)){activeStack.scroll(.5);e.preventDefault()}else if(["ArrowUp","PageUp"].includes(e.key)){activeStack.scroll(-.5);e.preventDefault()}});
+  /* a click grows the photograph by up to 100%, kept inside the frame: right of the text, under the white bar */
+  function grow(k){t=s;cancelAnimationFrame(raf);raf=0;
+    const e=items[k],m=Math.max(1,Math.min(2,990/e.h,1560/e.w)),w2=e.w*m,h2=e.h*m,cx0=e.x+e.w/2,cy0=e.y-s+e.h/2,
+      cx=clamp(cx0,330+w2/2,1890-w2/2),cy=clamp(cy0,57+h2/2,1050-h2/2),im=imgs[k];
+    openK=k;im.classList.remove("back");im.classList.add("open");im.style.transform="translate(calc(var(--p)*"+(cx-cx0).toFixed(2)+"),calc(var(--p)*"+(cy-cy0).toFixed(2)+")) scale("+m.toFixed(4)+")"}
+  function close(){if(openK<0)return;const im=imgs[openK];openK=-1;im.classList.remove("open");im.classList.add("back");im.style.transform="";setTimeout(()=>{if(!im.classList.contains("open"))im.classList.remove("back")},830)}
+  const onDoc=()=>{if(openK>=0)close()};document.addEventListener("click",onDoc);root._off=()=>document.removeEventListener("click",onDoc);
+  put();
+  return{scrollPx(d){if(openK>=0){close();return}if(hi<=lo)return;t=clamp(t+d/((stage.clientWidth/1920)||1),lo,hi);go()},
+    close,isOpen:()=>openK>=0,
+    reset(){cancelAnimationFrame(raf);raf=0;if(openK>=0){imgs[openK].classList.remove("open","back");imgs[openK].style.transform="";openK=-1}s=t=start;put()}}}
+/* the two-column composition of the Collection pages (artboard B1): the right column starts at x 1280 (551 wide), the left column ends at x 1233 (555 wide, 587 for landscape photographs);
+   every left photograph is centred 12 px below the right photograph beside it; photographs are 24 px apart. With strip, the first photograph is the left one that is already tucked under the white bar */
+function colLayout(list,strip){
+  const RW=551,RX=1280,LR=1233,G=24;let yR=94,prevLb=-1e9,rc=null;const items=[],seq=list.slice();
+  if(strip){const e=seq.shift(),w=555,h=w*e[2]/e[1];items.push({src:e[0],x:LR-w,y:70-h,w,h});prevLb=70}
+  seq.forEach((e,i)=>{const nat=e[2]/e[1];
+    if(i%2===0){const h=RW*nat;items.push({src:e[0],x:RX,y:yR,w:RW,h});rc=yR+h/2;yR+=h+G}
+    else{const w=e[1]>e[2]?587:555,h=w*nat,y=Math.max((rc==null?94:rc)+12-h/2,prevLb+G);items.push({src:e[0],x:LR-w,y,w,h});prevLb=y+h}});
+  const bottom=Math.max(...items.map(e=>e.y+e.h));
+  return{items,min:strip?items[0].y-69:0,max:Math.max(0,bottom-1035)}}
+const COLORDER=["lips","a1","p0008","p0017","a10131","p0002","p0003","p10017","p0016"];
+let colSc=null;
+function enterCol(p){if(!colSc){const L=colLayout(COLORDER.map(n=>PH.find(e=>e[0]===n)),true);colSc=makeScroller(v("sc-col"),L.items,{zoom:true,min:L.min,max:L.max})}
+  activeStack=colSc;colSc.reset()}
+addEventListener("wheel",e=>{if(!activeStack)return;e.preventDefault();const dy=e.deltaMode===1?e.deltaY*32:e.deltaY;activeStack.scrollPx(dy)},{passive:false});
+addEventListener("keydown",e=>{if(!activeStack)return;if(e.key==="Escape"){activeStack.close&&activeStack.close();return}if(["ArrowDown","PageDown"," "].includes(e.key)){activeStack.scrollPx(420);e.preventDefault()}else if(["ArrowUp","PageUp"].includes(e.key)){activeStack.scrollPx(-420);e.preventDefault()}});
 let ty=null;addEventListener("touchstart",e=>{ty=e.touches[0].clientY},{passive:true});
-addEventListener("touchmove",e=>{if(!activeStack||ty==null)return;const y=e.touches[0].clientY;activeStack.scroll((ty-y)/420);ty=y},{passive:true});
-const ringsEl=document.querySelectorAll("#v-col .rl a");
-let colStack=null;
-function enterCol(){if(!colStack)colStack=makeStack(document.getElementById("pst-col"),PH,e=>ringsEl.forEach(a=>a.classList.toggle("on",e[3].includes(+a.dataset.r))));
-  activeStack=colStack}
+addEventListener("touchmove",e=>{if(!activeStack||ty==null)return;const y=e.touches[0].clientY;activeStack.scrollPx(ty-y);ty=y},{passive:true});
 /* ===== ring page ===== */
 const rv=document.getElementById("rv"),vcr=document.getElementById("v-cr");let ringStarted=false;
 const ID0=18.1,FOV=10,RAD=968; /* native inner diameter (mm = model units), camera field of view and radius */
-const pxmm=96/25.4; /* CSS reference pixels per mm */
+const pxmm=6; /* px per mm: the rings are drawn at the size in the design, a size 8 ring is about 142 px across (same scale as the Isidore models) */
 let selSize=8,pxU0=0,curScale=0,tgtScale=0,sraf=0,yaw=0,pitch=0,vy=0,vp=0,drag=false,lx=0,ly=0,rraf=0;
 /* interior diameter (mm) per US size, from the Tiffany ring size chart */
 const IDMM={3:14.1,3.5:14.5,4:14.9,4.5:15.3,5:15.7,5.5:16.1,6:16.5,6.5:16.9,7:17.3,7.5:17.7,8:18.1,8.5:18.5,9:18.9,9.5:19.4,10:19.8,10.5:20.2,11:20.6,11.5:21,12:21.4,12.5:21.8,13:22.2};
@@ -200,25 +216,24 @@ vcr.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lx,dy=
 const end=()=>{if(!drag)return;drag=false;vcr.style.cursor="";if(!rraf)rraf=requestAnimationFrame(inertia)};
 vcr.addEventListener("pointerup",end);vcr.addEventListener("pointercancel",end);
 let ringStack=null,ringN=0;
-const rlCr=document.querySelectorAll("#v-cr .rl a"),szs=document.querySelectorAll("#v-cr .sz");
+const rlCr=document.querySelectorAll("#v-cr .rl a"),szs=document.querySelectorAll("#v-cr .sz button");
 function enterRing(p){loadRing(p.n);
-  /* the Collections link of the Isidore pages stays on the Isidore pages */
-  const h1=document.querySelector("#v-cr .hd .h1");if(h1)h1.setAttribute("href",p.iso?"#c-isidore":"#c-collection");
+  setInq(vcr,"Collection No. 1, Ring "+p.n);
   rlCr.forEach(a=>a.classList.toggle("on",+a.dataset.r===p.n));
   vcr.classList.toggle("ph",p.ph);
-  document.getElementById("tg-r").classList.toggle("on",!p.ph);document.getElementById("tg-p").classList.toggle("on",p.ph);
-  document.getElementById("tg-p").onclick=()=>{location.hash="c-ring-"+p.n+"-photos"};
-  document.getElementById("tg-r").onclick=()=>{location.hash="c-ring-"+p.n};
-  rlCr.forEach(a=>{if(+a.dataset.r<6)a.setAttribute("href","#c-ring-"+a.dataset.r+(p.ph?"-photos":""))});
-  if(!p.iso&&ringN!==p.n){ringN=p.n;ringStack=makeStack(document.getElementById("pst-cr"),PH.filter(e=>e[3].includes(p.n)),null)}
-  activeStack=p.ph?ringStack:null;if(p.ph)ringStack.reset()}
+  const P=document.getElementById("cr-p"),Rr=document.getElementById("cr-r");P.classList.toggle("on",p.ph);Rr.classList.toggle("on",!p.ph);
+  P.setAttribute("href","#c-ring-"+p.n+"-photos");Rr.setAttribute("href","#c-ring-"+p.n);
+  rlCr.forEach(a=>a.setAttribute("href","#c-ring-"+a.dataset.r+(p.ph?"-photos":"")));
+  /* only the photographs that show this ring, laid out like the Collection page */
+  if(!ringStack||ringN!==p.n){ringN=p.n;const L=colLayout(PH.filter(e=>e[3].includes(p.n)),false);ringStack=makeScroller(v("sc-cr"),L.items,{zoom:true,min:L.min,max:L.max})}
+  activeStack=p.ph?ringStack:null;if(p.ph)ringStack.reset();
+  szs.forEach(b=>b.classList.toggle("on",parseFloat(b.dataset.s)===selSize))}
 function leaveRing(){if(cur.v!=="col")activeStack=null}
 szs.forEach(b=>b.addEventListener("click",()=>{const s=parseFloat(b.dataset.s);selSize=s;szs.forEach(x=>x.classList.toggle("on",parseFloat(x.dataset.s)===selSize));applyScale(true)}));
 
 /* ===== interlocked page ===== */
-const ilS=document.getElementById("ilS"),ILM=[ilS],vil=document.getElementById("v-il");let ilStarted=false,ilSize=8,ilCur=0,ilSr=0,ilYaw=-35,ilPitch=15,ilVy=0,ilVp=0,ilDrag=false,ilLx=0,ilLy=0,ilRaf=0,ilStack=null,ilLoaded=0;
+const ilS=document.getElementById("ilS"),ILM=[ilS],vil=document.getElementById("v-il");let ilStarted=false,ilSize=8,ilCur=0,ilSr=0,ilYaw=-35,ilPitch=15,ilVy=0,ilVp=0,ilDrag=false,ilLx=0,ilLy=0,ilRaf=0,ilLoaded=0;
 const ILID=14.04; /* silver ring inner diameter in model units; shown as the selected US size */
-const ILPH=[["il-a1",813,612],["il-a2",813,612],["il-a3",813,612]];
 const ilUnit=()=>(ilS.clientHeight||640)/(2*RAD*Math.tan(FOV/2*Math.PI/180));
 const ilTarget=()=>pxmm*IDMM[ilSize]/ILID/ilUnit();
 const ilSet=k=>{ilCur=k;ILM.forEach(m=>m.setAttribute("scale",k+" "+k+" "+k))};
@@ -234,18 +249,17 @@ vil.addEventListener("pointerdown",e=>{if(e.target.closest("a,button,#ilg,.cdd")
 vil.addEventListener("pointermove",e=>{if(!ilDrag)return;const dx=e.clientX-ilLx,dy=e.clientY-ilLy;ilLx=e.clientX;ilLy=e.clientY;ilYaw+=dx*.45;ilPitch+=dy*.45;ilVy=dx*.45;ilVp=dy*.45;ilOrient()});
 const ilEnd=()=>{if(!ilDrag)return;ilDrag=false;vil.style.cursor="";if(!ilRaf)ilRaf=requestAnimationFrame(ilInertia)};
 vil.addEventListener("pointerup",ilEnd);vil.addEventListener("pointercancel",ilEnd);
-function enterIL(p){loadIL();vil.classList.toggle("ph",p.ph);
-  document.getElementById("il-r").classList.toggle("on",!p.ph);document.getElementById("il-p").classList.toggle("on",p.ph);
-  document.getElementById("il-p").onclick=()=>{location.hash="c-interlocked-photos"};
-  document.getElementById("il-r").onclick=()=>{location.hash="c-interlocked"};
-  if(!ilStack)ilStack=makeStack(document.getElementById("pst-il"),ILPH,null);
-  activeStack=p.ph?ilStack:null;if(p.ph)ilStack.reset()}
-document.querySelectorAll("#v-il .sz").forEach(b=>b.addEventListener("click",()=>{ilSize=parseFloat(b.dataset.s);document.querySelectorAll("#v-il .sz").forEach(x=>x.classList.toggle("on",parseFloat(x.dataset.s)===ilSize));ilApply(true)}));
+function enterIL(p){vil.classList.toggle("ph",p.ph);ilMark();setInq(vil,"Interlocked, Collection No. 1");
+  document.getElementById("il-p").classList.toggle("on",p.ph);document.getElementById("il-r").classList.toggle("on",!p.ph);
+  if(!p.ph)loadIL();else setTimeout(()=>{if(cur.v==="il")loadIL()},2500); /* the ring is fetched in the background while the photograph is showing */
+  document.querySelectorAll("#v-il .sz button").forEach(x=>x.classList.toggle("on",parseFloat(x.dataset.s)===ilSize));
+  activeStack=null}
+document.querySelectorAll("#v-il .sz button").forEach(b=>b.addEventListener("click",()=>{ilSize=parseFloat(b.dataset.s);document.querySelectorAll("#v-il .sz button").forEach(x=>x.classList.toggle("on",parseFloat(x.dataset.s)===ilSize));ilApply(true)}));
 /* gold / silver / both: the other part fades out in place (one scene, so depth stays correct) */
 let ilMat={},ilFade=0;
 /* Blender Metallic BSDF values (silver: rough .391, aniso 1, rot .541; gold: rough .182, aniso .882, rot 0) mapped to glTF anisotropy and fitted against Cycles renders; tangents are radial about the vertical axis like Blender's default */
 const ILGOLD=[.85,.67,.32];let ILSIL=.3,ILGR=.16,ILAN=.8,ILGA=.24,ILRS=.2577,ILRG=0; /* gold base colour tuned to the reference render */
-function ilMats(){ilMat={};(ilS.model?ilS.model.materials:[]).forEach(m=>{const k=/002/.test(m.name)?"gold":"silver",f=m.pbrMetallicRoughness.baseColorFactor.slice();if(k==="gold"){f[0]=ILGOLD[0];f[1]=ILGOLD[1];f[2]=ILGOLD[2];m.pbrMetallicRoughness.setBaseColorFactor(f)}m.pbrMetallicRoughness.setRoughnessFactor(k==="gold"?ILGR:ILSIL);ilMat[k]={m,f,a:1}})}
+function ilMats(){ilMat={};(ilS.model?ilS.model.materials:[]).forEach(m=>{const k=/002/.test(m.name)?"gold":"silver",f=m.pbrMetallicRoughness.baseColorFactor.slice();if(k==="gold"){f[0]=ILGOLD[0];f[1]=ILGOLD[1];f[2]=ILGOLD[2];m.pbrMetallicRoughness.setBaseColorFactor(f)}m.pbrMetallicRoughness.setRoughnessFactor(k==="gold"?ILGR:ILSIL);ilMat[k]={m,f,a:1}});const pt=vil.dataset.part;if(pt==="gold"||pt==="silver")ilShow(pt)}
 const ilScn=()=>{const sy=Object.getOwnPropertySymbols(ilS).find(k=>ilS[k]&&ilS[k].traverse);return sy?ilS[sy]:null};
 function ilAniso(v){if(v!=null)ILAN=v;const sc=ilScn();if(!sc)return;sc.traverse(o=>{if(o.isMesh&&o.material&&"anisotropy" in o.material){const g=/002/.test(o.material.name);o.material.anisotropy=g?ILGA:ILAN;o.material.anisotropyRotation=g?ILRG:ILRS;o.material.needsUpdate=true}});sc.queueRender&&sc.queueRender()}
 window.ilParams=p=>{if("sr" in p){ILSIL=p.sr;ilMat.silver&&ilMat.silver.m.pbrMetallicRoughness.setRoughnessFactor(ILSIL)}
@@ -262,19 +276,24 @@ function ilShow(part){cancelAnimationFrame(ilFade);const t0=performance.now(),wa
 const ILENV={fog:["assets/interlocked.hdr","agx",.38,[.55,.59,.66]]};
 function ilSilver(c){const o=ilMat.silver;if(!o)return;o.f=[c[0],c[1],c[2],1];o.m.pbrMetallicRoughness.setBaseColorFactor([c[0],c[1],c[2],o.a])}
 window.ilSilver=ilSilver;
-document.querySelectorAll("#il-rl a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();vil.dataset.part=a.dataset.p;document.querySelectorAll("#il-rl a").forEach(x=>x.classList.toggle("on",x===a));ilShow(a.dataset.p)}));
-/* header dropdowns: open on hover, toggle on click */
-const MENUS={h1:["c1",[["Collection No. 1","#c-collection"]]],h2:["c2",[["Interlocked","#c-interlocked"]]]};
+/* the list: Interlocked, Gold, Silver open the ring (Preview) showing that part; Photos shows the still photograph */
+function ilMark(){const ph=vil.classList.contains("ph");document.querySelectorAll("#il-rl a").forEach(x=>x.classList.toggle("on",!ph&&x.dataset.p===(vil.dataset.part||"all")))}
+document.querySelectorAll("#il-rl a").forEach(a=>a.addEventListener("click",()=>{const q=a.dataset.p;vil.dataset.part=q;ilShow(q);setTimeout(ilMark,0)}));
+/* header dropdowns: open on hover, toggle on click; the rest of the column moves down by the height of the open row */
+const DD=[];
 function setCol(h){document.querySelectorAll(".cdd.c1 a").forEach(a=>a.setAttribute("href",h))} /* Collections: the collection of the person whose pages these are */
-function closeDD(){document.querySelectorAll(".cdd").forEach(d=>d._reset&&d._reset())}
-document.querySelectorAll(".hd").forEach(h=>{for(const k in MENUS){const a=h.querySelector("."+k),d=document.createElement("div");d.className="cdd "+MENUS[k][0];
-  MENUS[k][1].forEach(([n,href])=>{const l=document.createElement("a");l.textContent=n;l.href=href;d.appendChild(l)});h.appendChild(d);
-  let hov=false,pin=false,sup=false,t=0;const show=()=>d.classList.toggle("open",(hov&&!sup)||pin);
-  const enter=e=>{if(e.pointerType==="touch")return;clearTimeout(t);document.querySelectorAll(".cdd").forEach(o=>{if(o!==d&&o._reset)o._reset()});hov=true;show()};
-  const leave=e=>{if(e.pointerType==="touch")return;clearTimeout(t);t=setTimeout(()=>{hov=false;sup=false;show()},140)};
-  a.addEventListener("pointerenter",enter);d.addEventListener("pointerenter",enter);a.addEventListener("pointerleave",leave);d.addEventListener("pointerleave",leave);
-  a.setAttribute("href","#");a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(d.classList.contains("open")){pin=false;sup=true}else{document.querySelectorAll(".cdd").forEach(o=>{if(o!==d&&o._reset)o._reset()});pin=true}show()});
-  d._reset=()=>{hov=pin=sup=false;clearTimeout(t);show()}}});
+function closeDD(){DD.forEach(d=>d.reset())}
+document.querySelectorAll(".pg").forEach(pg=>{const ddw=pg.querySelector(".ddw");if(!ddw)return;
+  const keys=[["h1","c1"],["h2","c2"]].filter(([h])=>pg.querySelector(".hd ."+h)),S={};keys.forEach(([,c])=>S[c]={hov:0,pin:0,sup:0,t:0});
+  const isOpen=c=>(S[c].hov&&!S[c].sup)||S[c].pin;
+  const upd=()=>{const o=keys.map(k=>k[1]).find(isOpen)||"";ddw.classList.toggle("open",!!o);pg.querySelectorAll(".cdd").forEach(d=>d.classList.toggle("open",!!o&&d.classList.contains(o)))};
+  const reset=c=>{const s=S[c];s.hov=s.pin=s.sup=0;clearTimeout(s.t)};
+  keys.forEach(([h,c])=>{const a=pg.querySelector(".hd ."+h),d=pg.querySelector(".cdd."+c),s=S[c];
+    const enter=e=>{if(e.pointerType==="touch")return;clearTimeout(s.t);keys.forEach(([,o])=>{if(o!==c)reset(o)});s.hov=1;upd()};
+    const leave=e=>{if(e.pointerType==="touch")return;clearTimeout(s.t);s.t=setTimeout(()=>{s.hov=0;s.sup=0;upd()},260)};
+    a.addEventListener("pointerenter",enter);d.addEventListener("pointerenter",enter);a.addEventListener("pointerleave",leave);d.addEventListener("pointerleave",leave);
+    a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(isOpen(c)){s.pin=0;s.sup=1}else{keys.forEach(([,o])=>{if(o!==c)reset(o)});s.pin=1}upd()})});
+  DD.push({reset(){keys.forEach(([,c])=>reset(c));upd()}})});
 document.addEventListener("click",closeDD);addEventListener("keydown",e=>{if(e.key==="Escape")closeDD()});
 /* zoomed homepages: a click anywhere except inside the ring that holds the menu (the ring itself and the space outside it) zooms back out */
 const ZOOM={"c-menu":{S:1.773,x:-357.1,y:-419.9,m:0,seed:[473,556],cov:["r",1092]},"c-menu-jane":{S:1.866,x:-1208.3,y:-469.4,m:0,seed:[1420,554],cov:["l",828]},"c-menu-isi":{S:2.4658,x:-1406.66,y:-812.54,m:-1,seed:[963,561]}};
@@ -297,20 +316,24 @@ document.getElementById("v-c").addEventListener("click",e=>{const k=body.dataset
   else{const m=masks[k];if(!m)return;const fx=(sx-z.x)/z.S,fy=(sy-z.y)/z.S;
     out=fx<0||fy<0||fx>=1920||fy>=1080||m[Math.min(MH-1,(fy/1080*MH)|0)*MW+Math.min(MW-1,(fx/1920*MW)|0)]===1}
   if(out)location.hash="c"});
-/* ===== Jane's collection: the photograph with its price, and all her photographs as a stack (Photos) ===== */
+/* ===== prices: "Inquire to order" opens an e-mail about the piece ===== */
 function setInq(view,what){view.querySelectorAll(".inq").forEach(a=>a.setAttribute("href","mailto:J.J@Isidore.com?subject="+encodeURIComponent("Inquiry: "+what)))}
-const vjane=document.getElementById("v-jane"),JPH=[["jane-1",1240,822],["jane-2",1240,822],["jane-3",1240,822],["jane-4",1240,822],["jane-5",1240,822]];let janeStack=null;
-function enterJane(p){vjane.classList.toggle("ph",p.ph);const t=document.getElementById("tg-j");t.classList.toggle("on",p.ph);t.onclick=()=>{location.hash=p.ph?"c-jane":"c-jane-photos"};
-  setInq(vjane,"Jane, Collection No. 1");
-  if(!janeStack)janeStack=makeStack(document.getElementById("pst-jane"),JPH,null);activeStack=p.ph?janeStack:null;if(p.ph)janeStack.reset()}
-/* warm caches */
-setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>PH.concat(ILPH,JPH).forEach(e=>{new Image().src="assets/photos/"+e[0]+".webp"})),5000);
+/* ===== Jane's collection: her photographs (1183 x 762, 28 px apart, the first one right under the white bar) ===== */
+const vjane=document.getElementById("v-jane"),JANE=[1,2,3,4,5,6].map(i=>({src:"jane-v7-"+i,x:649,y:45+(i-1)*790,w:1183,h:762})),JANE_MAX=45+5*790+762-1035;let janeSc=null;
+function enterJane(p){setInq(vjane,"Jane, Collection No. 1");
+  if(!janeSc)janeSc=makeScroller(v("sc-jane"),JANE,{zoom:true,max:JANE_MAX});activeStack=janeSc;janeSc.reset()}
+/* ===== still life collection: the tea set scrolls (the three views on one strip), the fruit tray stands alone ===== */
+const viso=document.getElementById("v-iso"),TEA=[{src:"tea-strip",x:547.4,y:211.8,w:825.6,h:1953.5}],FRUIT=[{url:"assets/isidore-fruit.webp",x:547.5,y:230.5,w:825,h:619}];let isoSc=null,isoN=0;
+function enterIso(p){setInq(viso,"Isidore, Collection No. 1, Ring "+(p.n-5));viso.querySelectorAll(".rl a").forEach(a=>a.classList.toggle("on",+a.dataset.r===p.n));
+  if(!isoSc||isoN!==p.n){isoN=p.n;isoSc=makeScroller(v("sc-iso"),p.n===6?TEA:FRUIT,{max:p.n===6?211.8+1953.5-1035:0})}
+  activeStack=isoSc;isoSc.reset()}
+setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{[].concat(JANE.map(e=>e.src),["il-v7","tea-strip"]).forEach(n=>{new Image().src="assets/photos/"+n+".webp"})}),6000);
 route();
 setTimeout(()=>scenes.c.load(),1800);
 /* the 3D viewer, its lighting and the models load only when a ring page is opened */
 /* the home view is never scrolled: a link such as #c-jane or #c-menu would otherwise scroll the (hidden-overflow) home page to the element with that id, and the home page then loaded shifted up and cut off */
 (function(){const c=document.getElementById("v-c");if(c)c.addEventListener("scroll",()=>{c.scrollTop=0;c.scrollLeft=0})})();
-/* page switcher (bottom right): hidden until the pointer is within 15 px of it, then it fades in; the burger opens and closes the list of pages */
+/* page switcher (bottom right): hidden until the pointer is within 15 px of it, then it fades in; the burger opens and closes the list of earlier versions; the two boxes on the left switch the layout mode */
 (function(){const R=document.documentElement,sw=document.getElementById("sw"),b=document.getElementById("swb"),m=document.getElementById("swm");
   if(sw&&b&&m){let open=false,near=false;
     const upd=()=>R.classList.toggle("sw-on",near||open);
@@ -321,9 +344,7 @@ setTimeout(()=>scenes.c.load(),1800);
     addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;const q=sw.getBoundingClientRect();let l=q.left,t=q.top;if(open){const p=m.getBoundingClientRect();l=Math.min(l,p.left);t=Math.min(t,p.top)}
       const g=15,n=e.clientX>=l-g&&e.clientX<=q.right+g&&e.clientY>=t-g&&e.clientY<=q.bottom+g;if(n!==near){near=n;upd()}},{passive:true});
     R.addEventListener("pointerleave",()=>{near=false;upd()})}
-  /* v4 only: the typography boxes keep their old slow fade */
-  const s3=document.getElementById("sw3");
-  if(s3&&matchMedia("(hover:hover)").matches){let t=0,near=false;const fadeLater=ms=>{clearTimeout(t);t=setTimeout(()=>{if(!near)R.classList.add("sw-fade")},ms)};
-    addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;const q=s3.getBoundingClientRect(),m=14,n=e.clientX>=q.left-m&&e.clientX<=q.right+m&&e.clientY>=q.top-m&&e.clientY<=q.bottom+m;
-      if(n===near)return;near=n;if(n){clearTimeout(t);R.classList.remove("sw-fade")}else fadeLater(900)},{passive:true});
-    fadeLater(2000)}})();
+  /* layout modes: h = B1h (site name at the bottom left in capitals), w = B1w (site name top right, medium weight navigation); the choice is remembered */
+  const mb=document.querySelectorAll("#sw .md"),mark=md=>{R.classList.toggle("m-h",md==="h");R.classList.toggle("m-w",md!=="h");mb.forEach(x=>x.classList.toggle("on",x.dataset.m===md))};
+  mb.forEach(x=>x.addEventListener("click",e=>{e.stopPropagation();mark(x.dataset.m);try{localStorage.setItem("v7mode",x.dataset.m)}catch(err){}}));
+  mark(R.classList.contains("m-h")?"h":"w")})();
