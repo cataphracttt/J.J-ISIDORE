@@ -92,6 +92,8 @@ button.ui{background:none;border:0;font:inherit;font-family:var(--f);font-size:c
 .stk{position:absolute;width:0;height:0;pointer-events:none;isolation:isolate}
 .pst img,.stk img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;object-fit:cover;will-change:opacity,transform;user-select:none;-webkit-user-drag:none;pointer-events:none;touch-action:none}
 #v-col .stk img,#v-cr.ph .pst img,#v-il.ph .pst img,#v-jane.ph .pst img{pointer-events:auto;cursor:zoom-in}
+/* pages that are not showing never catch the pointer (the photographs have their own pointer-events and visibility, so they would otherwise sit invisibly on top of the home page) */
+.view:not(.on) *{pointer-events:none!important}
 .pst img.open,.stk img.open{cursor:zoom-out;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .4s ease}
 .pst img.back,.stk img.back{transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .8s ease}
 #v-cr .pst,#v-il .pst{opacity:0;transition:opacity .6s ease}
