@@ -335,3 +335,20 @@ setTimeout(()=>scenes.c.load(),1800);
 /* the 3D viewer, its lighting and the models load only when a ring page is opened */
 /* the home view is never scrolled: a link such as #c-jane or #c-menu would otherwise scroll the (hidden-overflow) home page to the element with that id, and the home page then loaded shifted up and cut off */
 (function(){const c=document.getElementById("v-c");if(c)c.addEventListener("scroll",()=>{c.scrollTop=0;c.scrollLeft=0})})();
+/* page switcher (bottom right): hidden until the pointer is within 15 px of it, then it fades in; the burger opens and closes the list of pages */
+(function(){const R=document.documentElement,sw=document.getElementById("sw"),b=document.getElementById("swb"),m=document.getElementById("swm");
+  if(sw&&b&&m){let open=false,near=false;
+    const upd=()=>R.classList.toggle("sw-on",near||open);
+    const set=o=>{open=o;sw.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false");upd()};
+    b.addEventListener("click",e=>{e.stopPropagation();set(!open)});
+    addEventListener("keydown",e=>{if(e.key==="Escape"&&open)set(false)});
+    document.addEventListener("click",e=>{if(open&&!sw.contains(e.target))set(false)});
+    addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;const q=sw.getBoundingClientRect();let l=q.left,t=q.top;if(open){const p=m.getBoundingClientRect();l=Math.min(l,p.left);t=Math.min(t,p.top)}
+      const g=15,n=e.clientX>=l-g&&e.clientX<=q.right+g&&e.clientY>=t-g&&e.clientY<=q.bottom+g;if(n!==near){near=n;upd()}},{passive:true});
+    R.addEventListener("pointerleave",()=>{near=false;upd()})}
+  /* v4 only: the typography boxes keep their old slow fade */
+  const s3=document.getElementById("sw3");
+  if(s3&&matchMedia("(hover:hover)").matches){let t=0,near=false;const fadeLater=ms=>{clearTimeout(t);t=setTimeout(()=>{if(!near)R.classList.add("sw-fade")},ms)};
+    addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;const q=s3.getBoundingClientRect(),m=14,n=e.clientX>=q.left-m&&e.clientX<=q.right+m&&e.clientY>=q.top-m&&e.clientY<=q.bottom+m;
+      if(n===near)return;near=n;if(n){clearTimeout(t);R.classList.remove("sw-fade")}else fadeLater(900)},{passive:true});
+    fadeLater(2000)}})();
