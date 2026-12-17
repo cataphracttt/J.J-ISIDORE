@@ -41,8 +41,10 @@
 #v-p .rc{left:auto;right:85u;min-width:114u;width:max-content}
 #v-p .pv{top:M(PVY);display:flex;justify-content:space-between;margin-right:-1u}
 #v-p .pv a{width:max-content;cursor:pointer;transition:opacity .21s ease,text-decoration-color .5s ease}
-#v-p .pr{top:B(PRY)}
-#v-p .iq{top:B(IQY)}
+/* price and Inquire share one box (so they stay aligned whatever the typeface): its right edge is the margin, it is at least 114 wide, text left-aligned */
+#v-p .pb{top:B(PRY);display:grid}
+#v-p .pb .pr{grid-area:1/1}
+#v-p .pb .iq{grid-area:2/1}
 #v-p .iq a{text-decoration:none}
 #v-p .tx a,#v-p .tx button{cursor:pointer}
 /* photographs: centred in the window, scroll under the white bar; the text stays put */

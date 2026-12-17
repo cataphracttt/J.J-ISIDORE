@@ -1,9 +1,11 @@
 /* ===== photo piles (Collection No. 1 and the ring photographs): photographs nested around the middle of the window, the front one in the smallest frame; scrolling fades the front photograph away
    and shows the one below, one after the other; a click pauses the pile and grows that photograph in place around its own centre by up to 100% (at most 990 px high and 1560 px wide on the artboard) ===== */
-const PSZ={a1:[492,738],p0017:[555,832.5],p0016:[601,800],p0008:[667,444],a10131:[747,560],p0002:[501,751.5],lips:[551,734.7],p10017:[575.3,863],p0003:[340.4,405.9]};
-const PORD=["a1","p0017","p0016","p0008","a10131","p0002","lips","p10017","p0003"]; /* front to back; the first five are the pile of the Collection No. 1 artboard */
+/* v1's order (front to back) and ratios, all scaled by one factor so the pile fills the same space as the A1 artboard pile (747 x 834) */
+const PRAW={a1:[509,764],lips:[622,830],a10131:[774,580],p0002:[575,862],p0003:[518,617],p0008:[691,461],p0017:[575,862],p10017:[529,792],p0016:[575,764]};
+const PORD=["a1","lips","a10131","p0002","p0003","p0008","p0017","p10017","p0016"];
+const PS=Math.min(747/Math.max(...PORD.map(k=>PRAW[k][0])),834/Math.max(...PORD.map(k=>PRAW[k][1]))),PSZ={};PORD.forEach(k=>{PSZ[k]=[PRAW[k][0]*PS,PRAW[k][1]*PS]});
 const pileList=names=>PORD.filter(k=>names.includes(k)).map(k=>({src:k,gr:true,w:PSZ[k][0],h:PSZ[k][1]}));
-const H0=.448,FW=.6,H1=.192,LAY=H0+FW+H1,fadeOp=q=>1-Math.pow(clamp((q-H0)/FW),2.4); /* per layer: hold, fade, hold */
+const H0=.55,FW=.4,H1=.3,LAY=H0+FW+H1,fadeOp=q=>1-Math.pow(clamp((q-H0)/FW),2.4); /* per layer: hold, fade (quick), hold (longer between the fades) */
 function makePile(root,items,opt){
   opt=opt||{};root.textContent="";if(root._off)root._off();
   const n=items.length,pl=document.createElement("div");pl.className="pl";root.appendChild(pl);

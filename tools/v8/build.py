@@ -49,8 +49,7 @@ fr += '<div class="tx rl" id="il-rl" data-pg="il"><a class="ul" data-p="all" hre
 fr += '<div class="tx rl" data-pg="iso"><a class="ul" data-r="6" href="#c-isidore">Ring. 1 (Tea-time)</a><a class="ul" data-r="7" href="#c-isidore-2">Ring. 2 (Fruits)</a></div>'
 fr += '<div class="tx s rc pv" data-pg="cr"><a class="ul" id="cr-p" href="#c-ring-1-photos">Photos</a><a class="ul on" id="cr-r" href="#c-ring-1">Preview</a></div>'
 fr += '<div class="tx s rc pv" data-pg="il"><a class="ul on" id="il-p" href="#c-interlocked">Photos</a><a class="ul" id="il-r" href="#c-interlocked-preview">Preview</a></div>'
-for k, p in (('cr', '$200'), ('il', '$600'), ('iso', '$800'), ('jane', '$120')): fr += '<div class="tx s rc pr" data-pg="%s">%s</div>' % (k, p)
-fr += '<div class="tx s rc iq" data-pg="cr il iso jane">%s</div>' % mail
+fr += '<div class="tx s rc pb" data-pg="cr il iso jane">' + ''.join('<div class="pr" data-pg="%s">%s</div>' % (k, p) for k, p in (('cr', '$200'), ('il', '$600'), ('iso', '$800'), ('jane', '$120'))) + '<div class="iq">%s</div></div>' % mail
 fr += '<div class="vp col"><div id="sc-col"></div></div><div class="vp cr"><div id="sc-cr"></div></div><div class="vp jane"><div id="sc-jane"></div></div><div class="vp iso"><div id="sc-iso"></div></div>'
 fr += '<img id="il-img" src="../assets/photos/il-v7.webp" alt="" draggable="false" decoding="async"><div class="bar"></div>'
 MV = ' disable-zoom disable-pan interaction-prompt="none" shadow-intensity="0" camera-orbit="90deg 90deg 968m" min-camera-orbit="90deg 90deg 968m" max-camera-orbit="90deg 90deg 968m" field-of-view="10deg" min-field-of-view="10deg" max-field-of-view="10deg" orientation="0deg 0deg 0deg" scale="1 1 1"><div slot="progress-bar"></div></model-viewer>'

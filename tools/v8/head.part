@@ -18,8 +18,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* ===== home ===== */
 .nm{position:absolute;transform:translate(-50%,-50%);font-size:max(11px,1.15cqw);letter-spacing:0;line-height:1;padding:2cqw 3cqw;text-shadow:0 2px 16px rgba(0,0,0,.15);opacity:1;pointer-events:none;will-change:opacity}
 .nm.hit{pointer-events:auto}
-#v-c .nm{font-size:15u;letter-spacing:.01em;font-weight:500}
-#c-john{left:24%;top:51.6%;font-family:var(--fS);font-size:14.5u}#c-jane{left:73.9%;top:51.6%;font-family:var(--fCNS);letter-spacing:.03em;font-weight:400}#c-isi{left:50%;top:50.1%;opacity:0;font-family:var(--fL);letter-spacing:.025em;font-weight:400;font-size:15u}
+#v-c .nm{font-size:15u;letter-spacing:.02em;font-weight:300}
+#v-c #c-john{left:24%;top:51.6%;font-family:var(--fS)}#v-c #c-jane{left:73.9%;top:51.6%;font-family:var(--fCNS);letter-spacing:.03em;font-weight:400}#v-c #c-isi{left:50%;top:50.1%;opacity:0;font-family:var(--fL);letter-spacing:.025em;font-weight:400}
 #v-c{background:#fff;color:#161616}
 @@HOMEBG@@
 #c-stage{overflow:visible}
@@ -34,7 +34,7 @@ body[data-v=c-menu-isi] #c-z{transform:translate(-73.26%,-75.24%) scale(2.4658)}
 body[data-v^=c-menu] #c-stage .nm{opacity:0!important;pointer-events:none!important;transition:opacity .08s linear}
 body.zout #c-stage .nm{transition:opacity .12s ease .72s!important}
 body[data-v=c-menu] #c-cover,body[data-v=c-menu-jane] #c-cover-l{opacity:1}
-.mn{position:absolute;inset:0;pointer-events:none;--f:var(--fS);--bs:14.5;--bt:.01em;--bw:500}
+.mn{position:absolute;inset:0;pointer-events:none;--f:var(--fS);--bs:15;--bt:.02em;--bw:300}
 .mn a{position:absolute;transform:translate(-50%,-50%);padding:26u 40u;opacity:0;transition:opacity .4s ease;pointer-events:none;font-family:var(--f);font-size:$bs;letter-spacing:var(--bt);font-weight:var(--bw,400);line-height:1;white-space:nowrap;color:#000}
 .mn.sm a{padding:11u 30u}
 .mn.on a{opacity:1;pointer-events:auto;transition:opacity .5s ease .85s}
@@ -48,6 +48,6 @@ body[data-v=c-menu] #c-cover,body[data-v=c-menu-jane] #c-cover-l{opacity:1}
 .mn.on .ab{transition:opacity .5s ease .85s,top .45s cubic-bezier(.2,.7,.2,1)}
 .mn.on.ready .ab{transition:opacity .21s ease,top .45s cubic-bezier(.2,.7,.2,1)}
 .mn.cu-open .ab{top:649u!important}
-#mn-ja{--f:var(--fCNS);--bs:15;--bt:.03em}
-#mn-i{--f:var(--fL);--bs:15;--bt:.025em}
+#mn-ja{--f:var(--fCNS);--bs:15;--bt:.03em;--bw:400}
+#mn-i{--f:var(--fL);--bs:15;--bt:.025em;--bw:400}
 
