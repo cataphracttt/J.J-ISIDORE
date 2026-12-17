@@ -330,3 +330,5 @@ setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>PH.concat(ILPH,JPH).
 route();
 setTimeout(()=>scenes.c.load(),1800);
 /* the 3D viewer, its lighting and the models load only when a ring page is opened */
+/* the home view is never scrolled: a link such as #c-jane or #c-menu would otherwise scroll the (hidden-overflow) home page to the element with that id, and the home page then loaded shifted up and cut off */
+(function(){const c=document.getElementById("v-c");if(c)c.addEventListener("scroll",()=>{c.scrollTop=0;c.scrollLeft=0})})();

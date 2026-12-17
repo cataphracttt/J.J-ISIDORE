@@ -328,3 +328,5 @@ setTimeout(()=>scenes.c.load(),1800);
     if(n===near)return;near=n;if(n){clearTimeout(t);R.classList.remove("sw-fade")}else fadeLater(900)},{passive:true});
   R.addEventListener("pointerleave",()=>{near=false;fadeLater(900)});
   fadeLater(2000)})();
+/* the home view is never scrolled: a link such as #c-jane or #c-menu would otherwise scroll the (hidden-overflow) home page to the element with that id, and the home page then loaded shifted up and cut off */
+(function(){const c=document.getElementById("v-c");if(c)c.addEventListener("scroll",()=>{c.scrollTop=0;c.scrollLeft=0})})();

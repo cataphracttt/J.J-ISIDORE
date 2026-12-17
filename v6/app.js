@@ -350,6 +350,8 @@ setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>COLS.flat().concat(I
 route();
 setTimeout(()=>scenes.c.load(),1800);
 /* the 3D viewer, its lighting and the models load only when a ring page is opened */
+/* the home view is never scrolled: a link such as #c-jane or #c-menu would otherwise scroll the (hidden-overflow) home page to the element with that id, and the home page then loaded shifted up and cut off */
+(function(){const c=document.getElementById("v-c");if(c)c.addEventListener("scroll",()=>{c.scrollTop=0;c.scrollLeft=0})})();
 /* the page switcher sits over the header text on this page: it never moves, it fades out very slowly and comes back while the pointer is near it */
 (function(){const R=document.documentElement,els=[document.getElementById("sw"),document.getElementById("sw3")].filter(Boolean);
   if(!els.length||!matchMedia("(hover:hover)").matches)return; /* touch screens have no hover, so there it stays put */

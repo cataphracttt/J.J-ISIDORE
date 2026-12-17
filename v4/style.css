@@ -31,7 +31,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* ===== page C flow: zoom / collection / ring ===== */
 body[data-v^=c] #sw a[href="#c"]{background:#000}
 #c-stage{overflow:visible}
-#v-c{overflow:hidden}
+#v-c{overflow:hidden;overflow:clip}
 #c-z{position:absolute;inset:0;transform-origin:0 0;transition:transform .85s cubic-bezier(.66,0,.22,1)}
 #c-cover,#c-cover-l{position:absolute;top:-100vh;bottom:-100vh;background:#fff;opacity:0;pointer-events:none;transition:opacity .6s ease .15s}
 #c-cover{left:56.9%;right:-100vw}
