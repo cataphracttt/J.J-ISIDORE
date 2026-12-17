@@ -8,7 +8,7 @@ function enterRing(p){loadRing(p.n);
   P.setAttribute("href","#c-ring-"+p.n+"-photos");Rr.setAttribute("href","#c-ring-"+p.n);
   rlCr.forEach(a=>a.setAttribute("href","#c-ring-"+a.dataset.r+(p.ph?"-photos":"")));
   /* only the photographs that show this ring, laid out like the Collection page */
-  if(!ringStack||ringN!==p.n){ringN=p.n;const L=colLayout(PH.filter(e=>e[3].includes(p.n)),false);ringStack=makeScroller(v("sc-cr"),L.items,{zoom:true,min:L.min,max:L.max})}
+  if(!ringStack||ringN!==p.n){ringN=p.n;const L=colLayout(PH.filter(e=>e[3].includes(p.n)),false);ringStack=makeScroller(v("sc-cr"),L.items,{zoom:true,min:L.min,bottom:L.bottom})}
   activeStack=p.ph?ringStack:null;if(p.ph)ringStack.reset();
   szs.forEach(b=>b.classList.toggle("on",parseFloat(b.dataset.s)===selSize))}
 function leaveRing(){if(cur.v!=="col")activeStack=null}

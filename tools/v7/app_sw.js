@@ -10,6 +10,10 @@
       const g=15,n=e.clientX>=l-g&&e.clientX<=q.right+g&&e.clientY>=t-g&&e.clientY<=q.bottom+g;if(n!==near){near=n;upd()}},{passive:true});
     R.addEventListener("pointerleave",()=>{near=false;upd()})}
   /* layout modes: h = B1h (site name at the bottom left in capitals), w = B1w (site name top right, medium weight navigation); the choice is remembered */
-  const mb=document.querySelectorAll("#sw .md"),mark=md=>{R.classList.toggle("m-h",md==="h");R.classList.toggle("m-w",md!=="h");mb.forEach(x=>x.classList.toggle("on",x.dataset.m===md))};
+  const mb=document.querySelectorAll("#sw .md[data-m]"),mark=md=>{R.classList.toggle("m-h",md==="h");R.classList.toggle("m-w",md!=="h");mb.forEach(x=>x.classList.toggle("on",x.dataset.m===md))};
   mb.forEach(x=>x.addEventListener("click",e=>{e.stopPropagation();mark(x.dataset.m);try{localStorage.setItem("v7mode",x.dataset.m)}catch(err){}}));
-  mark(R.classList.contains("m-h")?"h":"w")})();
+  mark(R.classList.contains("m-h")?"h":"w");
+  /* the dotted box: original photographs (off, the default) or the colour graded ones (on) */
+  const gd=document.querySelector("#sw .gd");
+  if(gd){const gm=()=>gd.setAttribute("aria-pressed",R.classList.contains("gr")?"true":"false");gm();
+    gd.addEventListener("click",e=>{e.stopPropagation();R.classList.toggle("gr");try{localStorage.setItem("v7grade",R.classList.contains("gr")?"1":"0")}catch(err){}gm();SCS.forEach(x=>x.regrade())})}})();
