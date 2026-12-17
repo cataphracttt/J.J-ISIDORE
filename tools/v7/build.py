@@ -30,6 +30,9 @@ home = re.search(r'<main class="view on" id="v-c">.*?</main>', rd(R + '/v6/index
 home = home.replace('<a class="cu" href="#c-interlocked" aria-expanded="false" style="left:calc(1442.5*var(--p));top:calc(541*var(--p))">Custom</a><a class="sub" href="#c-interlocked" style="left:calc(1442.5*var(--p));top:calc(577*var(--p))">Interlocked</a>',
                     '<a class="dead" aria-disabled="true" tabindex="-1" style="left:calc(1442.5*var(--p));top:calc(541*var(--p))">Custom</a>')
 assert 'class="dead"' in home
+# Isidore's zoomed menu: Collection No. 1 and About are as far apart as the items of John's and Jane's menus (72 px), still centred on the same line
+for old, new in (('left:calc(960*var(--p));top:calc(525*var(--p))">Collection No. 1', 'left:calc(960*var(--p));top:calc(505*var(--p))">Collection No. 1'), ('left:calc(960*var(--p));top:calc(557*var(--p))">About', 'left:calc(960*var(--p));top:calc(577*var(--p))">About')):
+    assert old in home; home = home.replace(old, new)
 def hd(custom, col_href='#c-collection'):
     s = '<div class="hd"><a class="h1" href="#">Collections</a>'
     if custom: s += '<a class="h2" href="#">Custom</a>'
@@ -63,7 +66,7 @@ PAGES = [('v1', 'v1/'), ('v2', 'v2/'), ('v4', 'v4/'), ('v5', 'v5/'), ('v6', 'v6/
 sw = ('<nav id="sw" aria-label="Pages"><div id="swm">' + ''.join('<a href="%s" aria-label="Main page, %s"></a>' % (h, n) for n, h in PAGES) + '</div>'
       '<span class="swg"><button class="md gd" type="button" aria-label="Photographs: original (off) or colour graded (on)" aria-pressed="false"></button></span>'
       '<span class="swmd"><button class="md" data-m="h" type="button" aria-label="Layout B1h: site name bottom left"></button><button class="md" data-m="w" type="button" aria-label="Layout B1w: site name top right"></button></span>'
-      '<span class="swd"><a href="#c" aria-label="Main page, v7"></a><span class="rsv" aria-hidden="true" title="v8"></span></span>'
+      '<span class="swd"><a href="#c" aria-label="Main page, v7"></a><a href="v8/" aria-label="Main page, v8"></a></span>'
       '<button id="swb" type="button" aria-label="Pages menu" aria-expanded="false" aria-controls="swm"><i></i><i></i><i></i></button></nav>')
 html = ('<!DOCTYPE html>\n<html lang="en" class="m-w">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>John &amp; Jane Isidore</title>\n'
         '<script>try{var m=localStorage.getItem("v7mode");document.documentElement.className=(m==="h"?"m-h":"m-w")+(localStorage.getItem("v7grade")==="1"?" gr":"")}catch(e){}</script>\n'

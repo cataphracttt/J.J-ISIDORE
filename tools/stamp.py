@@ -11,7 +11,7 @@ new address, so the page and its script always match; unchanged files keep their
 import hashlib, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITES = [s for s in ["", "v1", "v2", "v4", "v5", "v6"] if os.path.isdir(os.path.join(ROOT, s))]  # the main page and every versioned folder that exists
+SITES = [s for s in ["", "v1", "v2", "v4", "v5", "v6", "v8"] if os.path.isdir(os.path.join(ROOT, s))]  # the main page and every versioned folder that exists
 PAGES = ["index.html"]
 FILES = ["style.css", "frames.js", "app.js"]
 

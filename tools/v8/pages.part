@@ -1,0 +1,67 @@
+/* ===== pages: ONE persistent frame (#v-p). Every element of the system sits in its fixed slot and lists in data-pg the pages it belongs to; only those show (the rest are invisible and inert). =====
+   The frame fills the window; --p is the artboard pixel (the smaller of width / 1920 and height / 1080). Slots are measured on the 1920 x 1080 artboards:
+   left column x 85, right column x 1721 to 1835 (the right margin is 85 too), photographs centred. Vertically a slot counts from the top (T), from the middle (M) or from the bottom (B) of the window. */
+.view#v-p{background:#fff}
+#v-p{--f:var(--fS);--w:300;--nw:500;--ls:.02em;--nls:.01em;--nfs:14.5;--cap:0}
+#v-p.iso{--f:var(--fL);--w:400;--nw:400;--ls:.025em;--nls:.025em;--nfs:15}
+#v-p.jane{--f:var(--fCNS);--w:400;--nw:400;--ls:.03em;--nls:.03em;--nfs:15}
+#v-p [data-pg]{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s .35s}
+#v-p.col [data-pg~=col],#v-p.cr [data-pg~=cr],#v-p.il [data-pg~=il],#v-p.jane [data-pg~=jane],#v-p.iso [data-pg~=iso],#v-p.about [data-pg~=about]{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .45s ease .1s}
+#v-p .tx,#v-p .hd,#v-p .sn,#v-p .cdd{position:absolute;z-index:25;font-family:var(--f);color:#000;white-space:nowrap}
+/* body text: 15 px on an 18 px line, tracked 20; small text 13.5 px */
+#v-p .tx{left:85u;font-size:15u;line-height:18u;font-weight:var(--w);letter-spacing:var(--ls)}
+#v-p .s{font-size:13.5u}
+/* navigation and logotype (Medium, tracked 10) */
+#v-p .hd{left:85u;top:T(NAVY);width:222u;display:flex;justify-content:space-between;font-size:calc(var(--nfs)*var(--p));line-height:18u;font-weight:var(--nw);letter-spacing:var(--nls)}
+#v-p .sn{right:83.5u;top:T(NAVY);font-size:calc(var(--nfs)*var(--p));line-height:18u;font-weight:var(--nw);letter-spacing:var(--nls);white-space:pre;transition:opacity .21s ease}
+#v-p .sn:hover{opacity:.5}
+#v-p .hd a{display:block;cursor:pointer;transition:opacity .21s ease}
+#v-p .hd a:hover{opacity:.5;transition-duration:.35s}
+/* dropdown rows under the navigation (they overlay the empty space under it, nothing moves) */
+#v-p .ddw{position:absolute;inset:0;pointer-events:none}
+#v-p .cdd{left:85u;top:T(NAVY+36);font-size:calc(var(--nfs)*var(--p));line-height:18u;font-weight:var(--nw);letter-spacing:var(--nls);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+#v-p .cdd.c2{left:187u}
+#v-p .cdd.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .4s ease .1s}
+#v-p .cdd a{display:block;transition:opacity .21s ease}#v-p .cdd a:hover{opacity:.5}
+/* left column */
+#v-p .d{top:M(DESCY)}
+#v-p .d .t2{margin-top:20u;white-space:nowrap}
+#v-p .d .t2.wrap{white-space:normal;width:228u}
+#v-p .d .mail{margin-top:18u}
+#v-p .rl{top:B(LISTY)}
+#v-p .rl a{display:block;height:36u;width:max-content;cursor:pointer;transition:opacity .21s ease,text-decoration-color .5s ease}
+#v-p .rl a:hover,#v-p .pv a:hover,#v-p .iq a:hover,#v-p .sz button:hover{opacity:.5}
+#v-p .ul{text-decoration:underline;text-decoration-thickness:1u;text-underline-offset:2u;text-decoration-color:rgba(0,0,0,0)}
+#v-p .ul.on{text-decoration-color:#000}
+#v-p .sl{top:T(SIZEY)}
+#v-p .sz{left:138u;top:T(TABY);display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,18u);grid-template-columns:repeat(3,47.5u);font-size:13.5u;line-height:18u;font-weight:var(--w);letter-spacing:var(--ls)}
+#v-p .sz button{background:none;border:0;padding:0;text-align:left;font:inherit;letter-spacing:inherit;line-height:18u;height:18u;cursor:pointer;text-decoration:underline;text-decoration-thickness:1u;text-underline-offset:2u;text-decoration-color:rgba(0,0,0,0);transition:opacity .21s ease,text-decoration-color .5s ease}
+#v-p .sz button.on{text-decoration-color:#000}
+/* right column (x 1721 to 1835) */
+#v-p .rc{left:auto;right:85u;min-width:114u;width:max-content}
+#v-p .pv{top:M(PVY);display:flex;justify-content:space-between;margin-right:-1u}
+#v-p .pv a{width:max-content;cursor:pointer;transition:opacity .21s ease,text-decoration-color .5s ease}
+#v-p .pr{top:B(PRY)}
+#v-p .iq{top:B(IQY)}
+#v-p .iq a{text-decoration:none}
+#v-p .tx a,#v-p .tx button{cursor:pointer}
+/* photographs: centred in the window, scroll under the white bar; the text stays put */
+#v-p .vp{position:absolute;inset:0;z-index:10;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}
+#v-p.col .vp.col,#v-p.jane .vp.jane,#v-p.iso .vp.iso,#v-p.cr.ph .vp.cr{opacity:1;visibility:visible;transition:opacity .6s ease}
+.sc{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}
+.sc img{position:absolute;display:block;object-fit:cover;user-select:none;-webkit-user-drag:none;pointer-events:auto;cursor:zoom-in;touch-action:none}
+.sc.nz img{cursor:default;pointer-events:none}
+.sc img.open{z-index:40;cursor:zoom-out;transition:transform .8s var(--ease)}
+.sc img.back{z-index:40;transition:transform .8s var(--ease)}
+/* piles: photographs nested around the middle of the window, scrolling fades the front one away */
+.pl{position:absolute;inset:0}
+.pl img{position:absolute;left:50cqw;top:50cqh;display:block;object-fit:cover;transform:translate(-50%,-50%);user-select:none;-webkit-user-drag:none;pointer-events:auto;cursor:zoom-in;touch-action:none}
+.pl img.open{cursor:zoom-out;transition:transform .8s var(--ease)}
+.pl img.back{transition:transform .8s var(--ease)}
+#v-p .bar{position:absolute;left:0;top:0;width:100%;height:45u;background:#fff;z-index:20;pointer-events:none}
+#rv,.ilm{position:fixed;left:50%;top:50%;width:640px;height:640px;transform:translate(-50%,-50%);margin:0;cursor:grab;touch-action:none}
+#v-p:not(.cr) #rv,#v-p.cr.ph #rv,#v-p:not(.il) .ilm,#v-p.il.ph .ilm{opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility 0s .5s}
+#il-img{position:absolute;left:50cqw;top:50cqh;width:814u;height:612u;transform:translate(-50%,-50%);object-fit:cover;display:block;opacity:0;transition:opacity .6s ease;pointer-events:none;user-select:none;-webkit-user-drag:none}
+#v-p.il.ph #il-img{opacity:1}
+@media (prefers-reduced-motion:reduce){.view{transition-duration:.01s}}
+

@@ -9,7 +9,7 @@ const SCS=[],phUrl=e=>e.url||("assets/photos/"+e.src+(e.gr&&!document.documentEl
 function makeScroller(root,items,opt){
   opt=opt||{};root.textContent="";if(root._off)root._off();
   const stage=root.closest(".stage"),sc=document.createElement("div");sc.className="sc"+(opt.zoom?"":" nz");root.appendChild(sc);
-  const pf=()=>Math.min(stage.clientWidth/1920,stage.clientHeight/1080)||1,lo=opt.min||0,hiF=()=>opt.bottom!=null?Math.max(lo,opt.bottom-(stage.clientHeight/pf()-45)):Math.max(lo,opt.max||0);let start=opt.start||0,s=start,t=start,raf=0,last=0,openK=-1;
+  const pf=()=>Math.min(stage.clientWidth/1920,stage.clientHeight/1080)||1,lo=opt.min||0,hiF=()=>opt.bottom!=null?Math.max(lo,opt.bottom-(stage.clientHeight/pf()-45)):Math.max(lo,opt.max||0);let start=opt.start!=null?opt.start:lo,s=start,t=start,raf=0,last=0,openK=-1;
   const put=()=>{sc.style.transform="translate3d(0,calc(var(--p)*"+(-s).toFixed(3)+"),0)"};
   const imgs=items.map((e,k)=>{const i=new Image();i.decoding="async";i.draggable=false;i.alt="";i.src=phUrl(e);
     i.style.cssText="left:calc("+(e.c?"50cqw - "+(960-e.x).toFixed(2):"100cqw - "+(1920-e.x).toFixed(2))+"*var(--p));top:calc("+e.y.toFixed(2)+"*var(--p));width:calc("+e.w.toFixed(2)+"*var(--p));height:calc("+e.h.toFixed(2)+"*var(--p))";
