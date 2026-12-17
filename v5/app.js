@@ -63,70 +63,67 @@ document.addEventListener("pointerup",e=>{if(e.pointerType==="touch")rest()});
 /* ===== photo stacks ===== */
 const PH=[["a1",447,671,[1,2,3]],["lips",546,729,[1,2,3]],["a10131",680,509,[1,2]],["p0002",505,757,[1,2,3]],["p0003",455,542,[2]],["p0008",607,405,[1,2,3]],["p0017",505,757,[1,2,3]],["p10017",464,695,[4,5]],["p0016",505,671,[4,5]]];
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-/* per-layer fade: hold, slow start that accelerates, hold */
-const H0=.28*1.6,FW=.6,H1=.12*1.6,LAY=H0+FW+H1; /* hold before / fade / hold after, per layer (buffers +60%) */
-const fadeOp=q=>1-Math.pow(clamp((q-H0)/FW),2.4);
+/* ===== photo piles. At rest a pile is a nest of frames: the front photograph with the bigger ones behind it. Scrolling turns the pile on a circle that lies flat and is seen from the front:
+   the front photograph swings out along the arc, smaller and fainter as it goes round, slips behind the pile and settles at the back while the next one comes forward.
+   When the scrolling stops the pile settles into the nearest arrangement. A click pauses it and grows that photograph by up to 100% ===== */
+const SWS=.3,SWV=.3; /* at the far side of the arc a photograph is 30% smaller and 30% fainter */
+const mod=(a,b)=>((a%b)+b)%b;
+const swEase=u=>u-Math.sin(2*Math.PI*u)/(2*Math.PI); /* slow at both ends, so the pile is calm at rest and the swing is quickest in the middle */
 let activeStack=null;
-function makeStack(root,list,onTop){
-  root.textContent="";const n=list.length;
+/* list: [name, w, h, dx, dy, objectPosition] on the 1920 x 1080 artboard; opt: cx, cy (centre of the pile), A (how far a photograph swings out, px), dir (+1 right, -1 left, or a function of the photograph),
+   bound (the scroll stops at the last photograph instead of going round), lift (raise the pile above its neighbours while a photograph is on the move), onOpen / onClose (for piles driven from outside) */
+function makeStack(root,list,onTop,opt){
+  opt=opt||{};const n=list.length,cx=opt.cx||960,cy=opt.cy||540,loop=!opt.bound;
+  const off=list.map(e=>[typeof e[3]==="number"?e[3]:0,typeof e[4]==="number"?e[4]:0]);
+  const wp=Math.max(...list.map((e,k)=>e[1]/2+Math.abs(off[k][0])));
+  const dirOf=k=>typeof opt.dir==="function"?opt.dir(k):(opt.dir||1);
+  const amp=list.map((e,k)=>opt.A||Math.min(wp+e[1]/2*(1-SWS)+30,dirOf(k)>0?1920-cx:cx)); /* far enough to clear the pile, and no further than the edge of the artboard */
+  root.textContent="";if(root._off)root._off();
   const imgs=list.map((e,k)=>{const i=new Image();i.decoding="async";i.draggable=false;i.alt="";i.src="../assets/photos/"+e[0]+".webp";
-    i.style.width=e[1]/19.2+"cqw";i.style.height=e[2]/19.2+"cqw";i.style.zIndex=n-k;root.appendChild(i);return i});
-  let pos=0,tgt=0,raf=0,last=0,top=-1;
-  function draw(){let t=n-1;for(let k=0;k<n;k++){const o=k===n-1?1:fadeOp(pos-k*LAY);imgs[k].style.opacity=o;imgs[k].style.visibility=o<.004?"hidden":"visible";if(o>=.5&&t===n-1&&k<n-1||(k===n-1&&t===n-1))t=Math.min(t,k)}
-    /* top = first layer still at least half visible */
-    let tt=n-1;for(let k=0;k<n-1;k++){if(fadeOp(pos-k*LAY)>=.5){tt=k;break}}
-    if(tt!==top){top=tt;onTop&&onTop(list[tt],tt)}}
-  function tick(now){const dt=clamp((now-last)/1000||.016,.001,.05);last=now;pos+=(tgt-pos)*(1-Math.exp(-dt*6));if(Math.abs(tgt-pos)<.0005)pos=tgt;draw();raf=pos===tgt?0:requestAnimationFrame(tick)}
+    i.style.width=e[1]/19.2+"cqw";i.style.height=e[2]/19.2+"cqw";if(e[5])i.style.objectPosition=e[5];
+    i.addEventListener("click",ev=>{ev.stopPropagation();if(openK>=0)close();else grow(k)});root.appendChild(i);return i});
+  const cur=list.map((e,k)=>({x:off[k][0],y:off[k][1],s:1}));
+  const tf=(x,y,s)=>"translate(-50%,-50%) translate("+(x/19.2).toFixed(3)+"cqw,"+(y/19.2).toFixed(3)+"cqw)"+(s===1?"":" scale("+s.toFixed(4)+")");
+  let pos=0,tgt=0,raf=0,last=0,top=-1,openK=-1,snapT=0,dirLast=1;
+  const lim=v=>loop?v:clamp(v,0,n-1);
+  const nearest=()=>lim(dirLast>0?Math.ceil(tgt-.02):Math.floor(tgt+.02)); /* a nudge in one direction carries on to the next arrangement in that direction */
+  function draw(){let any=false;
+    for(let k=0;k<n;k++){const im=imgs[k];if(k===openK||im.classList.contains("back"))continue;
+      let d=mod(k-pos,n),u=0;
+      if(d>n-1){u=n-d;if(u<1e-4){d=0;u=0}else if(u>1-1e-4){d=n-1;u=0}}
+      const c=cur[k];
+      if(u>0){any=true;const s=Math.sin(Math.PI*swEase(u));c.x=off[k][0]+dirOf(k)*amp[k]*s;c.y=off[k][1];c.s=1-SWS*s;
+        im.style.opacity=(1-SWV*s).toFixed(3);im.style.zIndex=u<.5?1000:1} /* the first half is in front of the pile, the second half behind it */
+      else{c.x=off[k][0];c.y=off[k][1];c.s=1;im.style.opacity=1;im.style.zIndex=Math.round((n-d)*10)+10}
+      im.style.transform=tf(c.x,c.y,c.s)}
+    if(opt.lift)root.style.zIndex=any?20:"";
+    const t=mod(Math.round(pos),n);if(t!==top){top=t;onTop&&onTop(list[t],t)}}
+  function tick(now){const dt=clamp((now-last)/1000||.016,.001,.05);last=now;pos+=(tgt-pos)*(1-Math.exp(-dt*6.5));if(Math.abs(tgt-pos)<.0004)pos=tgt;draw();raf=pos===tgt?0:requestAnimationFrame(tick)}
   const go=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
+  function pause(){clearTimeout(snapT);tgt=pos;cancelAnimationFrame(raf);raf=0}
+  function grow(k){pause();opt.onOpen&&opt.onOpen(); /* the turn stops where it is */
+    const e=list[k],c=cur[k],im=imgs[k],w=e[1]*c.s,h=e[2]*c.s,m=Math.max(1,Math.min(2,1000/h,1560/w)),w2=w*m,h2=h*m,
+      x2=clamp(cx+c.x,Math.min(330,cx+off[k][0]-e[1]/2)+w2/2,1890-w2/2)-cx,y2=clamp(cy+c.y,30+h2/2,1050-h2/2)-cy; /* stays clear of the text on the left and inside the artboard */
+    openK=k;im.classList.remove("back");im.classList.add("open");im.style.zIndex=2000;im.style.opacity=1;im.style.transform=tf(x2,y2,c.s*m)}
+  function close(){if(openK<0)return;const k=openK,im=imgs[k],c=cur[k];openK=-1;
+    im.classList.remove("open");im.classList.add("back");im.style.transform=tf(c.x,c.y,c.s);
+    setTimeout(()=>{if(openK>=0)return;im.classList.remove("back");draw();if(opt.onClose)opt.onClose();else{tgt=nearest();go()}},820)} /* then the turn carries on to the nearest arrangement */
+  const onDoc=()=>{if(openK>=0)close()};document.addEventListener("click",onDoc);root._off=()=>document.removeEventListener("click",onDoc);
   draw();
-  return{scroll(d){tgt=clamp(tgt+d,0,(n-1)*LAY);go()},reset(){pos=tgt=0;top=-1;draw()}};
+  return{scroll(d){if(openK>=0){close();return}if(!d)return;dirLast=d>0?1:-1;tgt=lim(tgt+d);go();clearTimeout(snapT);snapT=setTimeout(()=>{tgt=nearest();go()},150)},
+    set(v){if(openK>=0)return;tgt=lim(v);go()}, /* for piles that are driven from outside */
+    pause,close,isOpen:()=>openK>=0,
+    reset(){pause();if(openK>=0){imgs[openK].classList.remove("open");openK=-1}imgs.forEach(i=>i.classList.remove("back"));pos=tgt=0;top=-1;draw()}};
 }
 addEventListener("wheel",e=>{if(!activeStack||((cur.v==="cr"||cur.v==="il")&&!document.getElementById(cur.v==="il"?"v-il":"v-cr").classList.contains("ph")))return;e.preventDefault();
   const dy=e.deltaMode===1?e.deltaY*32:e.deltaY;activeStack.scroll(dy/820)},{passive:false});
-addEventListener("keydown",e=>{if(!activeStack)return;if(["ArrowDown","PageDown"," "].includes(e.key)){activeStack.scroll(.5);e.preventDefault()}else if(["ArrowUp","PageUp"].includes(e.key)){activeStack.scroll(-.5);e.preventDefault()}});
+addEventListener("keydown",e=>{if(!activeStack)return;if(e.key==="Escape"){activeStack.close&&activeStack.close();return}if(["ArrowDown","PageDown"," "].includes(e.key)){activeStack.scroll(.5);e.preventDefault()}else if(["ArrowUp","PageUp"].includes(e.key)){activeStack.scroll(-.5);e.preventDefault()}});
 let ty=null;addEventListener("touchstart",e=>{ty=e.touches[0].clientY},{passive:true});
 addEventListener("touchmove",e=>{if(!activeStack||ty==null)return;const y=e.touches[0].clientY;activeStack.scroll((ty-y)/420);ty=y},{passive:true});
-/* ===== collection: the photos sit on a circle that turns as you scroll. The circle lies flat and is seen from the front: photos sweep across in front on a wide arc,
-   smaller and fainter on the far side. A click pauses the turn and grows that photo by up to 100% ===== */
-const CARP=[["p0017",1333,2000,[1,2,3]],["a1",1333,2000,[1,2,3]],["p0008",2000,1333,[1,2,3]],["a10131",2000,1500,[1,2]],["p0002",1333,2000,[1,2,3]],["lips",1500,2000,[1,2,3]],["p0003",1677,2000,[2]],["p10017",1333,2000,[4,5]],["p0016",1500,2000,[4,5]]];
-const CAR={cx:1060,cy:540,R:540,D:1900,bw:500,bh:470,perPx:1/600}; /* centre, radius and eye distance on the 1920 x 1080 artboard; a photo fits a 500 x 470 box; one photo per 600 px of scrolling */
-const ringsEl=document.querySelectorAll("#v-col .rl a"),vcol=document.getElementById("v-col"),carEl=document.getElementById("car"),colStage=document.getElementById("col-stage");
-const carN=CARP.length,carBoxes=CARP.map(e=>{const f=Math.min(CAR.bw/e[1],CAR.bh/e[2]);return{w:e[1]*f,h:e[2]*f}});
-let carPos=0,carTgt=0,carRaf=0,carLast=0,carOpen=-1,carFront=-1,carSnap=0,carLoaded=false;
-const carImgs=CARP.map((e,i)=>{const w=document.createElement("div"),im=new Image(),v=document.createElement("i");w.className="ci";im.decoding="async";im.draggable=false;im.alt="";w.appendChild(im);w.appendChild(v);w._im=im;w._v=v;
-  w.addEventListener("click",ev=>{ev.stopPropagation();carClick(i)});carEl.appendChild(w);return w}); /* each photo sits in a box with a white veil on top */
-const carP=()=>colStage.clientWidth/1920;
-const carOp=q=>(.6*(1-Math.pow(q.t,.8))).toFixed(3); /* veil strength: none in front, up to 60% white on the far side */
-function carSlot(i,pos){const th=(i-pos)*2*Math.PI/carN,z=CAR.R*Math.cos(th);return{x:CAR.cx+CAR.R*Math.sin(th),z,s:CAR.D/(CAR.D-z),t:(z+CAR.R)/(2*CAR.R)}}
-function carSize(){const p=carP();carImgs.forEach((im,i)=>{im.style.width=carBoxes[i].w*p+"px";im.style.height=carBoxes[i].h*p+"px"})}
-const carTf=(i,x,s)=>{const b=carBoxes[i],p=carP();return"translate3d("+((x-b.w/2)*p).toFixed(2)+"px,"+((CAR.cy-b.h/2)*p).toFixed(2)+"px,0) scale("+s.toFixed(4)+")"};
-function carDraw(){let fz=-1e9,fi=0;
-  for(let i=0;i<carN;i++){const q=carSlot(i,carPos);if(q.z>fz){fz=q.z;fi=i}
-    if(i===carOpen)continue;
-    const im=carImgs[i];im.style.transform=carTf(i,q.x,q.s);im._v.style.opacity=carOp(q);im.style.zIndex=10+Math.round(q.t*100)}
-  if(fi!==carFront){carFront=fi;ringsEl.forEach(a=>a.classList.toggle("on",CARP[fi][3].includes(+a.dataset.r)))}} /* the rings in the photo in front are underlined */
-function carTick(now){const dt=clamp((now-carLast)/1000||.016,.001,.05);carLast=now;carPos+=(carTgt-carPos)*(1-Math.exp(-dt*5.5));if(Math.abs(carTgt-carPos)<.0004)carPos=carTgt;carDraw();carRaf=carPos===carTgt?0:requestAnimationFrame(carTick)}
-const carGo=()=>{if(!carRaf){carLast=performance.now();carRaf=requestAnimationFrame(carTick)}};
-function carScroll(d){if(carOpen>=0)return;carTgt+=d;carGo();clearTimeout(carSnap);carSnap=setTimeout(()=>{if(carOpen<0){carTgt=Math.round(carTgt);carGo()}},220)} /* when the scrolling stops the nearest photo settles in front */
-function carClick(i){if(carOpen===i){carClose();return}if(carOpen>=0)carClose();carGrow(i)}
-function carGrow(i){clearTimeout(carSnap);carTgt=carPos;cancelAnimationFrame(carRaf);carRaf=0; /* the turn stops where it is */
-  const q=carSlot(i,carPos),b=carBoxes[i],im=carImgs[i],k=Math.max(1,Math.min(2,990/(b.h*q.s),1450/(b.w*q.s))),s2=q.s*k,w2=b.w*s2,x2=Math.min(1860-w2/2,Math.max(400+w2/2,q.x));
-  carOpen=i;im.classList.remove("back");im.classList.add("open");im.style.zIndex=700;im._v.style.opacity=0;im.style.transform=carTf(i,x2,s2)}
-function carClose(){if(carOpen<0)return;const i=carOpen,im=carImgs[i],q=carSlot(i,carPos);carOpen=-1;
-  im.classList.remove("open");im.classList.add("back");im.style.transform=carTf(i,q.x,q.s);im._v.style.opacity=carOp(q);
-  setTimeout(()=>{if(carOpen!==i){im.classList.remove("back");im.style.zIndex=10+Math.round(q.t*100);carTgt=Math.round(carTgt);carGo()}},820)} /* then the turn carries on to the nearest photo */
-function enterCol(p){activeStack=null;carClose();
-  if(!carLoaded){carLoaded=true;carImgs.forEach((w,i)=>{w._im.src="../assets/photos/"+CARP[i][0]+".webp"})}
-  carSize();carDraw()}
-addEventListener("resize",()=>{carSize();carDraw()});
-vcol.addEventListener("click",e=>{if(carOpen>=0&&!e.target.closest("a,.hd"))carClose()});
-vcol.addEventListener("wheel",e=>{if(e.ctrlKey)return;e.preventDefault();
-  if(carOpen>=0){carClose();return}
-  carScroll(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)*CAR.perPx)},{passive:false});
-let cTy=null;vcol.addEventListener("touchstart",e=>{cTy=e.touches[0].clientY},{passive:true});
-vcol.addEventListener("touchmove",e=>{if(cTy==null)return;const y=e.touches[0].clientY;if(carOpen>=0){carClose();cTy=y;return}carScroll((cTy-y)*CAR.perPx*1.4);cTy=y;e.preventDefault()},{passive:false});
-addEventListener("keydown",e=>{if(!vcol.classList.contains("on"))return;if(e.key==="Escape"){carClose();return}
-  const d={ArrowDown:.5,ArrowRight:.5,PageDown:1," ":1,ArrowUp:-.5,ArrowLeft:-.5,PageUp:-1}[e.key];if(d==null)return;e.preventDefault();if(carOpen>=0)carClose();else carScroll(d)});
+/* ===== collection: all nine photographs as one pile, the same nest of frames as on the ring photo pages. The rings that appear in the photograph in front are underlined ===== */
+const ringsEl=document.querySelectorAll("#v-col .rl a");let colStack=null;
+function enterCol(p){if(!colStack)colStack=makeStack(document.getElementById("pst-col"),PH,e=>ringsEl.forEach(a=>a.classList.toggle("on",e[3].includes(+a.dataset.r))));
+  activeStack=colStack;colStack.reset()}
 /* ===== ring page ===== */
 const rv=document.getElementById("rv"),vcr=document.getElementById("v-cr");let ringStarted=false;
 const ID0=18.1,FOV=10,RAD=968; /* native inner diameter (mm = model units), camera field of view and radius */

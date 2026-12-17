@@ -63,42 +63,80 @@ document.addEventListener("pointerup",e=>{if(e.pointerType==="touch")rest()});
 /* ===== photo stacks ===== */
 const PH=[["a1",447,671,[1,2,3]],["lips",546,729,[1,2,3]],["a10131",680,509,[1,2]],["p0002",505,757,[1,2,3]],["p0003",455,542,[2]],["p0008",607,405,[1,2,3]],["p0017",505,757,[1,2,3]],["p10017",464,695,[4,5]],["p0016",505,671,[4,5]]];
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-/* per-layer fade: hold, slow start that accelerates, hold */
-const H0=.28*1.6,FW=.6,H1=.12*1.6,LAY=H0+FW+H1; /* hold before / fade / hold after, per layer (buffers +60%) */
-const fadeOp=q=>1-Math.pow(clamp((q-H0)/FW),2.4);
+/* ===== photo piles. At rest a pile is a nest of frames: the front photograph with the bigger ones behind it. Scrolling turns the pile on a circle that lies flat and is seen from the front:
+   the front photograph swings out along the arc, smaller and fainter as it goes round, slips behind the pile and settles at the back while the next one comes forward.
+   When the scrolling stops the pile settles into the nearest arrangement. A click pauses it and grows that photograph by up to 100% ===== */
+const SWS=.3,SWV=.3; /* at the far side of the arc a photograph is 30% smaller and 30% fainter */
+const mod=(a,b)=>((a%b)+b)%b;
+const swEase=u=>u-Math.sin(2*Math.PI*u)/(2*Math.PI); /* slow at both ends, so the pile is calm at rest and the swing is quickest in the middle */
 let activeStack=null;
-function makeStack(root,list,onTop){
-  root.textContent="";const n=list.length;
+/* list: [name, w, h, dx, dy, objectPosition] on the 1920 x 1080 artboard; opt: cx, cy (centre of the pile), A (how far a photograph swings out, px), dir (+1 right, -1 left, or a function of the photograph),
+   bound (the scroll stops at the last photograph instead of going round), lift (raise the pile above its neighbours while a photograph is on the move), onOpen / onClose (for piles driven from outside) */
+function makeStack(root,list,onTop,opt){
+  opt=opt||{};const n=list.length,cx=opt.cx||960,cy=opt.cy||540,loop=!opt.bound;
+  const off=list.map(e=>[typeof e[3]==="number"?e[3]:0,typeof e[4]==="number"?e[4]:0]);
+  const wp=Math.max(...list.map((e,k)=>e[1]/2+Math.abs(off[k][0])));
+  const dirOf=k=>typeof opt.dir==="function"?opt.dir(k):(opt.dir||1);
+  const amp=list.map((e,k)=>opt.A||Math.min(wp+e[1]/2*(1-SWS)+30,dirOf(k)>0?1920-cx:cx)); /* far enough to clear the pile, and no further than the edge of the artboard */
+  root.textContent="";if(root._off)root._off();
   const imgs=list.map((e,k)=>{const i=new Image();i.decoding="async";i.draggable=false;i.alt="";i.src="../assets/photos/"+e[0]+".webp";
-    i.style.width=e[1]/19.2+"cqw";i.style.height=e[2]/19.2+"cqw";i.style.zIndex=n-k;if(e[3])i.style.marginLeft=e[3]/19.2+"cqw";if(e[4])i.style.marginTop=e[4]/19.2+"cqw";if(e[5])i.style.objectPosition=e[5];root.appendChild(i);return i});
-  let pos=0,tgt=0,raf=0,last=0,top=-1;
-  function draw(){let t=n-1;for(let k=0;k<n;k++){const o=k===n-1?1:fadeOp(pos-k*LAY);imgs[k].style.opacity=o;imgs[k].style.visibility=o<.004?"hidden":"visible";if(o>=.5&&t===n-1&&k<n-1||(k===n-1&&t===n-1))t=Math.min(t,k)}
-    /* top = first layer still at least half visible */
-    let tt=n-1;for(let k=0;k<n-1;k++){if(fadeOp(pos-k*LAY)>=.5){tt=k;break}}
-    if(tt!==top){top=tt;onTop&&onTop(list[tt],tt)}}
-  function tick(now){const dt=clamp((now-last)/1000||.016,.001,.05);last=now;pos+=(tgt-pos)*(1-Math.exp(-dt*6));if(Math.abs(tgt-pos)<.0005)pos=tgt;draw();raf=pos===tgt?0:requestAnimationFrame(tick)}
+    i.style.width=e[1]/19.2+"cqw";i.style.height=e[2]/19.2+"cqw";if(e[5])i.style.objectPosition=e[5];
+    i.addEventListener("click",ev=>{ev.stopPropagation();if(openK>=0)close();else grow(k)});root.appendChild(i);return i});
+  const cur=list.map((e,k)=>({x:off[k][0],y:off[k][1],s:1}));
+  const tf=(x,y,s)=>"translate(-50%,-50%) translate("+(x/19.2).toFixed(3)+"cqw,"+(y/19.2).toFixed(3)+"cqw)"+(s===1?"":" scale("+s.toFixed(4)+")");
+  let pos=0,tgt=0,raf=0,last=0,top=-1,openK=-1,snapT=0,dirLast=1;
+  const lim=v=>loop?v:clamp(v,0,n-1);
+  const nearest=()=>lim(dirLast>0?Math.ceil(tgt-.02):Math.floor(tgt+.02)); /* a nudge in one direction carries on to the next arrangement in that direction */
+  function draw(){let any=false;
+    for(let k=0;k<n;k++){const im=imgs[k];if(k===openK||im.classList.contains("back"))continue;
+      let d=mod(k-pos,n),u=0;
+      if(d>n-1){u=n-d;if(u<1e-4){d=0;u=0}else if(u>1-1e-4){d=n-1;u=0}}
+      const c=cur[k];
+      if(u>0){any=true;const s=Math.sin(Math.PI*swEase(u));c.x=off[k][0]+dirOf(k)*amp[k]*s;c.y=off[k][1];c.s=1-SWS*s;
+        im.style.opacity=(1-SWV*s).toFixed(3);im.style.zIndex=u<.5?1000:1} /* the first half is in front of the pile, the second half behind it */
+      else{c.x=off[k][0];c.y=off[k][1];c.s=1;im.style.opacity=1;im.style.zIndex=Math.round((n-d)*10)+10}
+      im.style.transform=tf(c.x,c.y,c.s)}
+    if(opt.lift)root.style.zIndex=any?20:"";
+    const t=mod(Math.round(pos),n);if(t!==top){top=t;onTop&&onTop(list[t],t)}}
+  function tick(now){const dt=clamp((now-last)/1000||.016,.001,.05);last=now;pos+=(tgt-pos)*(1-Math.exp(-dt*6.5));if(Math.abs(tgt-pos)<.0004)pos=tgt;draw();raf=pos===tgt?0:requestAnimationFrame(tick)}
   const go=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
+  function pause(){clearTimeout(snapT);tgt=pos;cancelAnimationFrame(raf);raf=0}
+  function grow(k){pause();opt.onOpen&&opt.onOpen(); /* the turn stops where it is */
+    const e=list[k],c=cur[k],im=imgs[k],w=e[1]*c.s,h=e[2]*c.s,m=Math.max(1,Math.min(2,1000/h,1560/w)),w2=w*m,h2=h*m,
+      x2=clamp(cx+c.x,Math.min(330,cx+off[k][0]-e[1]/2)+w2/2,1890-w2/2)-cx,y2=clamp(cy+c.y,30+h2/2,1050-h2/2)-cy; /* stays clear of the text on the left and inside the artboard */
+    openK=k;im.classList.remove("back");im.classList.add("open");im.style.zIndex=2000;im.style.opacity=1;im.style.transform=tf(x2,y2,c.s*m)}
+  function close(){if(openK<0)return;const k=openK,im=imgs[k],c=cur[k];openK=-1;
+    im.classList.remove("open");im.classList.add("back");im.style.transform=tf(c.x,c.y,c.s);
+    setTimeout(()=>{if(openK>=0)return;im.classList.remove("back");draw();if(opt.onClose)opt.onClose();else{tgt=nearest();go()}},820)} /* then the turn carries on to the nearest arrangement */
+  const onDoc=()=>{if(openK>=0)close()};document.addEventListener("click",onDoc);root._off=()=>document.removeEventListener("click",onDoc);
   draw();
-  return{scroll(d){tgt=clamp(tgt+d,0,(n-1)*LAY);go()},set(v){tgt=clamp(v,0,(n-1)*LAY);go()},reset(){pos=tgt=0;top=-1;draw()}};
+  return{scroll(d){if(openK>=0){close();return}if(!d)return;dirLast=d>0?1:-1;tgt=lim(tgt+d);go();clearTimeout(snapT);snapT=setTimeout(()=>{tgt=nearest();go()},150)},
+    set(v){if(openK>=0)return;tgt=lim(v);go()}, /* for piles that are driven from outside */
+    pause,close,isOpen:()=>openK>=0,
+    reset(){pause();if(openK>=0){imgs[openK].classList.remove("open");openK=-1}imgs.forEach(i=>i.classList.remove("back"));pos=tgt=0;top=-1;draw()}};
 }
 addEventListener("wheel",e=>{if(!activeStack||((cur.v==="cr"||cur.v==="il")&&!document.getElementById(cur.v==="il"?"v-il":"v-cr").classList.contains("ph")))return;e.preventDefault();
   const dy=e.deltaMode===1?e.deltaY*32:e.deltaY;activeStack.scroll(dy/820)},{passive:false});
-addEventListener("keydown",e=>{if(!activeStack)return;if(["ArrowDown","PageDown"," "].includes(e.key)){activeStack.scroll(.5);e.preventDefault()}else if(["ArrowUp","PageUp"].includes(e.key)){activeStack.scroll(-.5);e.preventDefault()}});
+addEventListener("keydown",e=>{if(!activeStack)return;if(e.key==="Escape"){activeStack.close&&activeStack.close();return}if(["ArrowDown","PageDown"," "].includes(e.key)){activeStack.scroll(.5);e.preventDefault()}else if(["ArrowUp","PageUp"].includes(e.key)){activeStack.scroll(-.5);e.preventDefault()}});
 let ty=null;addEventListener("touchstart",e=>{ty=e.touches[0].clientY},{passive:true});
 addEventListener("touchmove",e=>{if(!activeStack||ty==null)return;const y=e.touches[0].clientY;activeStack.scroll((ty-y)/420);ty=y},{passive:true});
-/* ===== collection: three stacks of photographs side by side, as in your mock-up. The centre stack is the nested one (the small lips photograph in front of three larger frames);
-   scrolling shuffles the layers: the centre stack goes through its five photographs, the left and right stacks each change once, the left just after the centre's first change and the right just after its second ===== */
+/* ===== collection: three piles side by side, as in your mock-up. The centre pile is the nested one (the small lips photograph in front of larger frames).
+   Scrolling swings the front photographs round to the back: the centre pile goes through its five photographs, one after the other, alternately out to the right and to the left;
+   the left pile changes once (its photograph swings out to the left while the centre's first one swings right) and the right pile changes once (out to the right, while the centre's second one swings left) ===== */
 const COLS=[
  [["p0002",438,656],["p0016",438,584]],
  [["lips",278,370,-1,0],["p10017",334,502],["p0003",386,520,26,0,"100% 50%"],["p0017",438,656],["p0008",526,350]],
  [["a1",438,656],["a10131",438,328]]];
-const COLOFF=[.62,0,1.85]; /* where on the scroll each stack starts, in layers' worth of scroll */
+const COLOFF=[0,0,1]; /* where on the scroll each pile starts, in photographs */
 let colStacks=null;
 function colBuild(){if(colStacks)return colStacks;
-  const ss=COLS.map((list,k)=>makeStack(document.getElementById("stk-"+k),list,null));
-  const GMAX=(COLS[1].length-1)*LAY;let g=0;
+  const GMAX=COLS[1].length-1;let g=0,snapT=0,dirLast=1,ss=[];
   const put=()=>ss.forEach((q,k)=>q.set(g-COLOFF[k]));
-  colStacks={scroll(d){g=clamp(g+d,0,GMAX);put()},reset(){g=0;ss.forEach(q=>q.reset())}};
+  const snap=()=>{g=clamp(dirLast>0?Math.ceil(g-.02):Math.floor(g+.02),0,GMAX);put()}; /* when the scrolling stops the piles settle together */
+  const O=[{cx:462,dir:-1,A:230},{cx:962,dir:k=>k%2?-1:1},{cx:1459,dir:1,A:330}];
+  ss=COLS.map((list,k)=>makeStack(document.getElementById("stk-"+k),list,null,Object.assign({bound:true,lift:true,onOpen(){clearTimeout(snapT);ss.forEach(q=>q.pause())},onClose:snap},O[k])));
+  colStacks={scroll(d){if(ss.some(q=>q.isOpen())){ss.forEach(q=>q.close());return}if(!d)return;dirLast=d>0?1:-1;g=clamp(g+d,0,GMAX);put();clearTimeout(snapT);snapT=setTimeout(snap,150)},
+    seek(v){clearTimeout(snapT);g=clamp(v,0,GMAX);put()},reset(){clearTimeout(snapT);g=0;ss.forEach(q=>q.reset())},close(){ss.forEach(q=>q.close())},isOpen:()=>ss.some(q=>q.isOpen())};
   return colStacks}
 function enterCol(p){const q=colBuild();activeStack=q;q.reset()}
 /* ===== ring page ===== */
