@@ -19,7 +19,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .nm{position:absolute;transform:translate(-50%,-50%);font-size:max(11px,1.15cqw);letter-spacing:0;line-height:1;padding:2cqw 3cqw;text-shadow:0 2px 16px rgba(0,0,0,.15);opacity:1;pointer-events:none;will-change:opacity}
 .nm.hit{pointer-events:auto}
 #v-c .nm{font-size:15u;letter-spacing:0}
-#c-john{left:24%;top:51.6%;font-family:var(--fS)}#c-jane{left:73.9%;top:51.6%;font-family:var(--fCNS);letter-spacing:0}#c-isi{left:50%;top:50.1%;opacity:0;font-family:var(--fCIV);letter-spacing:0;font-size:15.5u}
+#c-john{left:24%;top:51.6%;font-family:var(--fS)}#c-jane{left:73.9%;top:51.6%;font-family:var(--fCNS);letter-spacing:0}#c-isi{left:50%;top:50.1%;opacity:0;font-family:var(--fL);letter-spacing:0;font-size:15.5u}
 #v-c{background:#fff;color:#161616}
 @@HOMEBG@@
 #c-stage{overflow:visible}
@@ -49,7 +49,7 @@ body[data-v=c-menu] #c-cover,body[data-v=c-menu-jane] #c-cover-l{opacity:1}
 .mn.on.ready .ab{transition:opacity .21s ease,top .45s cubic-bezier(.2,.7,.2,1)}
 .mn.cu-open .ab{top:649u!important}
 #mn-ja{--f:var(--fCNS);--bs:14.5;--bt:0}
-#mn-i{--f:var(--fCIV);--bs:15.5;--bt:0}
+#mn-i{--f:var(--fL);--bs:15.5;--bt:0}
 
 /* ===== pages: one flow column on the left, photographs on the right ===== */
 .pg{--f:var(--fS);--fs:15;--lh:17;--ct:12.5;--sct:12.5;--g1:0;--g2:0;--g3:0;--g4:0;--g5:0;--g6:0;--g7:0;--w:300;--wd:300}
