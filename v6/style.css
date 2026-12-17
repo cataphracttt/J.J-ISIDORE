@@ -87,13 +87,13 @@ button.ui{background:none;border:0;font:inherit;font-family:var(--f);font-size:c
 .cdd a{display:block;line-height:calc(26*var(--p));white-space:nowrap}
 .hid{display:none}
 
-/* photo piles: the front photograph swings round to the back as you scroll; a click pauses and grows one */
+/* photo piles: layers that fade one after the other as you scroll; a click pauses and grows one */
 .pst{position:absolute;inset:0;pointer-events:none;isolation:isolate}
 .stk{position:absolute;width:0;height:0;pointer-events:none;isolation:isolate}
 .pst img,.stk img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;object-fit:cover;will-change:opacity,transform;user-select:none;-webkit-user-drag:none;pointer-events:none;touch-action:none}
 #v-col .stk img,#v-cr.ph .pst img,#v-il.ph .pst img,#v-jane.ph .pst img{pointer-events:auto;cursor:zoom-in}
-.pst img.open,.stk img.open{cursor:zoom-out;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.pst img.back,.stk img.back{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.pst img.open,.stk img.open{cursor:zoom-out;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .4s ease}
+.pst img.back,.stk img.back{transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .8s ease}
 #v-cr .pst,#v-il .pst{opacity:0;transition:opacity .6s ease}
 #v-cr.ph .pst,#v-il.ph .pst{opacity:1}
 #rv,.ilm{position:fixed;left:50%;top:50%;width:640px;height:640px;transform:translate(-50%,-50%);margin:0;cursor:grab;touch-action:none}
