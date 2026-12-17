@@ -23,6 +23,7 @@ def slot(m):
     return {'T': 'calc(%s*var(--p))' % round(y, 2), 'M': 'calc(50cqh + (%s)*var(--p))' % round(y - 540, 2), 'B': 'calc(100cqh - (%s)*var(--p))' % round(1080 - y, 2)}[k]
 css = re.sub(r'\b([TMB])\(([A-Z0-9+\-. ]+)\)', slot, css)
 for k, v in S.get('css', {}).items(): css += '\n' + k + '{' + v + '}'
+css = re.sub(r'\$(\w+)', lambda m: 'calc(var(--%s)*var(--p))' % m.group(1), css)
 css = re.sub(r'(?<![\w#.\-])(-?\d+(?:\.\d+)?)u\b', lambda m: 'calc(%s*var(--p))' % m.group(1), css)
 open(O + '/style.css', 'w', encoding='utf-8').write(fonts + css)
 
