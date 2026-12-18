@@ -2,7 +2,7 @@
    The frame fills the window; --p is the artboard pixel (the smaller of width / 1920 and height / 1080). Slots are measured on the 1920 x 1080 artboards:
    left column x 85, right column x 1721 to 1835 (the right margin is 85 too), photographs centred. Vertically a slot counts from the top (T), from the middle (M) or from the bottom (B) of the window. */
 .view#v-p{background:#fff}
-#v-p{--f:var(--fS);--w:300;--nw:500;--ls:.02em;--nls:.01em;--nfs:14.5;--cap:0}
+#v-p{--f:var(--fS);--w:300;--nw:300;--ls:.02em;--nls:.02em;--nfs:15;--cap:0} /* John: navigation and logotype in the same Light weight, size and tracking as the text */
 #v-p.iso{--f:var(--fL);--w:400;--nw:400;--ls:.025em;--nls:.025em;--nfs:15}
 #v-p.jane{--f:var(--fCNS);--w:400;--nw:400;--ls:.03em;--nls:.03em;--nfs:15}
 #v-p [data-pg]{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s .35s}
