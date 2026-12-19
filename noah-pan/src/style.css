@@ -1,0 +1,71 @@
+/* Noah Pan: portfolio (built on the John & Jane Isidore B1h layout).  1u = one pixel of a 1920 x 1080 artboard, scaled so the page always fills the window. */
+:root{--fS:"Swiss721","Helvetica Neue",Helvetica,Arial,sans-serif;--fZ:"Swiss721","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif;--ease:cubic-bezier(.2,.7,.2,1);--ph:#f1f1f1}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#fff;color:#000;font-family:var(--fS);font-weight:300;font-synthesis:none;letter-spacing:0;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;touch-action:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:1px solid #000;outline-offset:3u}
+.stage{position:absolute;inset:0;container-type:size;--p:min(calc(100cqw/1920),calc(100cqh/1080));overflow:hidden}
+
+/* ===== the text column (left): navigation, then whatever the page has to say ===== */
+.colm{position:absolute;left:17u;top:12.5u;width:300u;z-index:25;white-space:nowrap;font-size:14.6u;line-height:17u;letter-spacing:.02em;font-weight:300}
+.colm>*{display:block}
+.hd{display:flex;justify-content:space-between;width:277u;font-size:18u;line-height:22u;letter-spacing:.01em}
+.hd a{display:block;cursor:pointer;transition:opacity .21s ease}
+.hd a:hover{opacity:.5;transition-duration:.35s}
+.hd a.on{text-decoration:underline;text-decoration-thickness:1u;text-underline-offset:3u}
+#txt{transition:opacity .6s ease}
+.t1{margin-top:35u}
+.t2{margin-top:6u}
+.t3{margin-top:26u}
+.wrap{white-space:normal;width:277u}
+.sq{display:inline-block;width:8u;height:8u;margin-right:9u;vertical-align:baseline;position:relative;top:0}
+.ul{text-decoration:underline;text-decoration-thickness:1u;text-underline-offset:1.4u}
+.t2 a,.t3 a{transition:opacity .21s ease}
+.t2 a:hover,.t3 a:hover{opacity:.5}
+.ph-t{color:#8d8d8d}
+
+/* the name, bottom left (layout B1h) */
+.sn{position:absolute;left:17u;bottom:8u;z-index:25;white-space:nowrap;font-weight:500;font-size:18u;line-height:22u;letter-spacing:.01em;text-transform:uppercase;color:#000;transition:opacity .21s ease}
+.sn:hover{opacity:.5}
+.cjk{font-family:var(--fZ);text-transform:none}
+
+/* ===== Works: the list ===== */
+.lg{margin-top:35u}
+.lg div{display:flex;align-items:center;height:17u}
+.lg .sq{margin-right:12u}
+.wl{margin-top:30u}
+.wg{margin-top:24u}
+.wg:first-child{margin-top:0}
+.wg h2{margin:0 0 6u;font:inherit;font-weight:300;text-transform:uppercase;letter-spacing:.06em;line-height:20u;height:20u}
+.wr{display:grid;grid-template-columns:8u 56u 1fr;column-gap:12u;align-items:center;height:20u;line-height:20u;cursor:pointer;transition:opacity .25s ease}
+.wr i{display:block;width:8u;height:8u}
+.wr .y{text-align:right}
+.wr .n{overflow:hidden;text-overflow:ellipsis}
+.wl:hover .wr{opacity:.3}
+.wl .wr:hover,.wl .wr:focus-visible{opacity:1}
+
+/* ===== the picture box (top right): the same box on the home slideshow, the Works hover and the About portrait ===== */
+#pic{position:absolute;right:88u;top:45u;width:1183u;height:890u;z-index:10;pointer-events:none;transition:opacity .6s ease}
+#pic img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;object-position:right top;opacity:0;transition:opacity 1.4s ease;-webkit-user-drag:none;user-select:none}
+#pic img.on{opacity:1}
+#pic .phf{position:absolute;right:0;top:0;width:100%;aspect-ratio:3/2;max-height:100%;opacity:0;transition:opacity .35s ease}
+#pic .phf.on{opacity:1}
+body[data-v=works] #pic img{transition-duration:.35s}
+body[data-v=home] #pic{pointer-events:auto;cursor:pointer}
+.phf{display:flex;align-items:center;justify-content:center;background:var(--ph);color:#9a9a9a;font-size:12u;letter-spacing:.02em;line-height:1}
+
+/* ===== project pages: one column of photographs under the white bar (the text stays put) ===== */
+.vp{position:absolute;inset:0;z-index:10;pointer-events:none;transition:opacity .6s ease}
+.sc{position:absolute;left:0;top:0;width:100%;height:100%;will-change:transform}
+.sc img,.sc .phf{position:absolute;display:block;object-fit:cover;background:var(--ph)}
+.sc img{pointer-events:auto;cursor:zoom-in;touch-action:none;user-select:none;-webkit-user-drag:none;opacity:0;transition:opacity .5s ease}
+.sc img.ld{opacity:1}
+.sc .phf{pointer-events:none}
+.sc img.open{z-index:40;cursor:zoom-out;transition:transform .8s var(--ease),opacity .5s ease}
+.sc img.back{z-index:40;transition:transform .8s var(--ease),opacity .5s ease}
+.bar{position:absolute;left:0;top:0;width:100%;height:45u;background:#fff;z-index:20;pointer-events:none}
+.stage.swap #txt,.stage.swap #pic,.stage.swap .vp{opacity:0;transition-duration:.3s}
+body:not([data-v=project]) .vp{display:none}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
